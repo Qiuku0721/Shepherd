@@ -1,0 +1,23 @@
+# Edit before generate. Re-run generate and publish to apply policy changes.
+mode: builtin # builtin, external, delegated
+bind: 127.0.0.1
+port: 25980
+url: http://127.0.0.1:25980/{sha1}.zip
+base-version: 1
+strategy: delayed # immediate, delayed, login
+join: true
+required: true
+delay-seconds: 10
+batch-size: 20
+batch-ticks: 10
+combat-seconds: 15
+timeout-seconds: 60
+retries: 1
+retry-seconds: 5
+failure-window-seconds: 60
+failure-limit: 5
+prompt: "Shepherd 矿物外观"
+declined: "需要加载矿物资源包，请允许后重新连接。"
+failed: "矿物资源包加载失败，请重新连接。"
+retry: "正在重试矿物资源包。"
+notice: "矿物资源包将在 {seconds} 秒后分批更新。"

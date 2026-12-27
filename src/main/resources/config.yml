@@ -1,0 +1,274 @@
+schema: 2
+namespace: ll
+items:
+  malachite:
+    carrier: minecraft:prismarine_crystals
+    name: "<green>孔雀石</green>"
+    lore: ["<gray>铜矿物</gray>"]
+    model: ll:malachite
+  malachite_ore:
+    carrier: minecraft:brown_mushroom_block
+    name: "<green>孔雀石矿石</green>"
+    model: ll:malachite_ore
+    places: ll:malachite_ore
+  lignite:
+    carrier: minecraft:prismarine_crystals
+    name: "<dark_gray>褐煤</dark_gray>"
+    model: ll:lignite
+  sulfur:
+    carrier: minecraft:prismarine_crystals
+    name: "硫磺"
+    model: ll:sulfur
+  hematite:
+    carrier: minecraft:prismarine_crystals
+    name: "赤铁矿"
+    model: ll:hematite
+  bismuthinite:
+    carrier: minecraft:prismarine_crystals
+    name: "辉铋矿"
+    model: ll:bismuthinite
+  cryolite:
+    carrier: minecraft:prismarine_crystals
+    name: "冰晶石"
+    model: ll:cryolite
+  galena:
+    carrier: minecraft:prismarine_crystals
+    name: "方铅矿"
+    model: ll:galena
+  lapis_ore:
+    carrier: minecraft:prismarine_crystals
+    name: "青金石矿"
+    model: ll:lapis_ore
+  magnetite:
+    carrier: minecraft:prismarine_crystals
+    name: "磁铁矿"
+    model: ll:magnetite
+  saltpeter:
+    carrier: minecraft:prismarine_crystals
+    name: "硝石"
+    model: ll:saltpeter
+  bornite:
+    carrier: minecraft:prismarine_crystals
+    name: "斑铜矿"
+    model: ll:bornite
+  electrum:
+    carrier: minecraft:prismarine_crystals
+    name: "电金"
+    model: ll:electrum
+  electroplatinum:
+    carrier: minecraft:prismarine_crystals
+    name: "电铂"
+    model: ll:electroplatinum
+  black_silver:
+    carrier: minecraft:prismarine_crystals
+    name: "黑银"
+    model: ll:black_silver
+  tin_concentrate:
+    carrier: minecraft:prismarine_crystals
+    name: "锡精矿"
+    model: ll:tin_concentrate
+  limonite:
+    carrier: minecraft:prismarine_crystals
+    name: "褐铁矿"
+    model: ll:limonite
+  jet:
+    carrier: minecraft:prismarine_crystals
+    name: "黑玉"
+    model: ll:jet
+  borax:
+    carrier: minecraft:prismarine_crystals
+    name: "硼砂"
+    model: ll:borax
+  brine:
+    carrier: minecraft:prismarine_crystals
+    name: "盐水"
+    model: ll:brine
+  bismuth_bronze_ingot:
+    carrier: minecraft:prismarine_crystals
+    name: "铋青铜锭"
+    model: ll:bismuth_bronze_ingot
+  platinum_ingot:
+    carrier: minecraft:prismarine_crystals
+    name: "铂锭"
+    model: ll:platinum_ingot
+  pure_silver_ingot:
+    carrier: minecraft:prismarine_crystals
+    name: "纯银锭"
+    model: ll:pure_silver_ingot
+  steel_ingot:
+    carrier: minecraft:prismarine_crystals
+    name: "钢锭"
+    model: ll:steel_ingot
+  black_steel_ingot:
+    carrier: minecraft:prismarine_crystals
+    name: "黑钢锭"
+    model: ll:black_steel_ingot
+  red_steel_ingot:
+    carrier: minecraft:prismarine_crystals
+    name: "红钢锭"
+    model: ll:red_steel_ingot
+  brass_ingot:
+    carrier: minecraft:prismarine_crystals
+    name: "黄铜锭"
+    model: ll:brass_ingot
+  gold_ingot:
+    carrier: minecraft:prismarine_crystals
+    name: "金锭"
+    model: ll:gold_ingot
+  lead_ingot:
+    carrier: minecraft:prismarine_crystals
+    name: "铅锭"
+    model: ll:lead_ingot
+  tin_ingot:
+    carrier: minecraft:prismarine_crystals
+    name: "锡锭"
+    model: ll:tin_ingot
+  unknown_ingot:
+    carrier: minecraft:prismarine_crystals
+    name: "未知锭"
+    model: ll:unknown_ingot
+  zinc_ingot:
+    carrier: minecraft:prismarine_crystals
+    name: "锌锭"
+    model: ll:zinc_ingot
+  phyllite_cobblestone:
+    carrier: minecraft:prismarine_crystals
+    name: "千枚岩圆石"
+    model: ll:phyllite_cobblestone
+  claystone_cobblestone:
+    carrier: minecraft:prismarine_crystals
+    name: "粘土岩圆石"
+    model: ll:claystone_cobblestone
+  siliceous_rock:
+    carrier: minecraft:prismarine_crystals
+    name: "硅岩"
+    model: ll:siliceous_rock
+  chalcopyrite:
+    carrier: minecraft:prismarine_crystals
+    name: "黄铜矿"
+    model: ll:chalcopyrite
+  kamacite:
+    carrier: minecraft:prismarine_crystals
+    name: "锥纹石"
+    model: ll:kamacite
+  pyrrhotite:
+    carrier: minecraft:prismarine_crystals
+    name: "磁黄铁矿"
+    model: ll:pyrrhotite
+  millerite:
+    carrier: minecraft:prismarine_crystals
+    name: "针镍矿"
+    model: ll:millerite
+  enargite:
+    carrier: minecraft:prismarine_crystals
+    name: "硫砷铜矿"
+    model: ll:enargite
+  rutile:
+    carrier: minecraft:prismarine_crystals
+    name: "金红石（TiO2）"
+    model: ll:rutile
+  pyrolusite:
+    carrier: minecraft:prismarine_crystals
+    name: "软锰矿"
+    model: ll:pyrolusite
+  bauxite:
+    carrier: minecraft:prismarine_crystals
+    name: "铝矿"
+    model: ll:bauxite
+  wulfenite:
+    carrier: minecraft:prismarine_crystals
+    name: "钼铅矿"
+    model: ll:wulfenite
+  scheelite:
+    carrier: minecraft:prismarine_crystals
+    name: "白钨矿"
+    model: ll:scheelite
+  mimetite:
+    carrier: minecraft:prismarine_crystals
+    name: "砷铅矿"
+    model: ll:mimetite
+  raw_nickel:
+    carrier: minecraft:prismarine_crystals
+    name: "镍原锭"
+    model: ll:raw_nickel
+  raw_molybdenum:
+    carrier: minecraft:prismarine_crystals
+    name: "钼原锭"
+    model: ll:raw_molybdenum
+  raw_tungsten:
+    carrier: minecraft:prismarine_crystals
+    name: "钨原锭"
+    model: ll:raw_tungsten
+  raw_titanium:
+    carrier: minecraft:prismarine_crystals
+    name: "钛原锭"
+    model: ll:raw_titanium
+  arsenic_lead:
+    carrier: minecraft:prismarine_crystals
+    name: "砷铅锭"
+    model: ll:arsenic_lead
+  uranium_235:
+    carrier: minecraft:prismarine_crystals
+    name: "铀-235锭"
+    model: ll:uranium_235
+  strontium:
+    carrier: minecraft:prismarine_crystals
+    name: "锶锭"
+    model: ll:strontium
+  copper_iron:
+    carrier: minecraft:prismarine_crystals
+    name: "铜铁合金锭"
+    model: ll:copper_iron
+  copper_zinc:
+    carrier: minecraft:prismarine_crystals
+    name: "铜锌合金锭"
+    model: ll:copper_zinc
+  copper_aluminum:
+    carrier: minecraft:prismarine_crystals
+    name: "铜铝合金锭"
+    model: ll:copper_aluminum
+  iron_molybdenum:
+    carrier: minecraft:prismarine_crystals
+    name: "铁钼合金锭"
+    model: ll:iron_molybdenum
+  nickel_steel:
+    carrier: minecraft:prismarine_crystals
+    name: "镍铁合金（钢）"
+    model: ll:nickel_steel
+  tungsten_nugget:
+    carrier: minecraft:prismarine_crystals
+    name: "钨粒"
+    model: ll:tungsten_nugget
+  high_carbon_ferromanganese:
+    carrier: minecraft:prismarine_crystals
+    name: "高碳锰铁合金锭"
+    model: ll:high_carbon_ferromanganese
+  cinnabar:
+    carrier: minecraft:prismarine_crystals
+    name: "朱砂"
+    model: ll:cinnabar
+  iron_grit:
+    carrier: minecraft:prismarine_crystals
+    name: "铁石粒"
+    model: ll:iron_grit
+  copper_grit:
+    carrier: minecraft:prismarine_crystals
+    name: "铜石粒"
+    model: ll:copper_grit
+  malachite_chip:
+    carrier: minecraft:prismarine_crystals
+    name: "孔雀碎石"
+    model: ll:malachite_chip
+  iron_chip:
+    carrier: minecraft:prismarine_crystals
+    name: "铁碎石"
+    model: ll:iron_chip
+ores:
+  malachite_ore:
+    placement-item: ll:malachite_ore
+    mining:
+      hardness: 3.0
+      silk-touch: true
+      xp: [0, 2]
+      drops:
+        - {item: "ll:malachite", chance: 1.0, count: 1}

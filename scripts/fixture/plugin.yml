@@ -1,0 +1,5 @@
+name: P01Guard
+version: '1'
+main: P01Guard
+api-version: '1.21.11'
+folia-supported: true

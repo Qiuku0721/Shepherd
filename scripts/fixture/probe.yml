@@ -1,0 +1,9 @@
+name: OreProbe
+version: '1'
+api-version: '1.21.11'
+main: OreProbe
+folia-supported: true
+depend: [Foundry, Shepherd]
+commands:
+  probe:
+    description: Local disposable world only

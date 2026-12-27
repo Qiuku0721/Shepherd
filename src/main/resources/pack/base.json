@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "files": {
+    "assets/ll/models/item/lignite.json": "lignite.json",
+    "assets/ll/textures/item/lignite.png": "lignite.png"
+  }
+}

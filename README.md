@@ -1,0 +1,32 @@
+# Shepherd
+
+Shepherd 是 Folia 1.21.11 的矿物管理插件，依赖 Foundry。服主可在 YAML 中定义物品、矿石、矿脉、开采掉落和原版矿伴生奖励，并生成和推送资源包。
+
+默认配置包含 65 个物品 ID。自然生成和原版矿伴生奖励需按世界单独启用。
+
+## 配置与运维
+
+- [服主与 AI 配置指南](docs/shepherd-v2/configuration.md) · [带注释的 YAML 模板](docs/shepherd-v2/examples/config-template.yml)
+- [默认矿物配置](src/main/resources/config.yml) · [资源包配置](src/main/resources/pack.yml)
+- [资源包部署](docs/shepherd-v2/packs.md) · [权限、备份和恢复](docs/shepherd-v2/operations.md)
+
+已有服务器请合并配置子项。执行 `/ll check` 查看差异，确认后执行 `/ll reload`。首次发布资源包前，请将下载地址改成客户端可访问的地址。
+
+## 构建
+
+使用 JDK 21 和 Gradle Wrapper。Java 编译基线为 21，目标运行环境为 Java 21 和 25。当前验证过的 [Foundry 提交](https://github.com/ian171/Foundry/commit/cfdce61a6a5b82f70e63d8c480c5f3fb734b7975) 包含方块身份查询接口。
+
+在 Shepherd 仓库根目录执行以下 PowerShell 命令。Linux 和 macOS 下将 `./gradlew.bat` 换成 `./gradlew`。
+
+```powershell
+git clone https://github.com/ian171/Foundry.git .p01/identity
+git -C .p01/identity checkout --detach cfdce61a6a5b82f70e63d8c480c5f3fb734b7975
+./gradlew.bat -p .p01/identity :foundry-api:jar
+./gradlew.bat build
+```
+
+已有 Foundry API JAR 时，可直接执行 `./gradlew.bat build "-PfoundryApiJar=完整路径"`。Shepherd 构建产物位于 `build/libs/`。运行时需要完整 Foundry 插件和 Shepherd 插件。集成测试脚本依赖本地隔离服和测试客户端，常规 Gradle 构建不含实服验收。
+
+## 协作
+
+`main` 为默认分支，`dev` 用于集成。请从最新的 `dev` 创建功能分支，PR 目标选择 `dev`。发布时通过 `dev` 到 `main` 的 PR 合并。涉及实体、区块和世界时遵循 Folia 区域线程规则，使用公开 API，避免 NMS。

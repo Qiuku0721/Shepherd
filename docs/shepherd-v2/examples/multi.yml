@@ -1,0 +1,62 @@
+# 可直接使用的双矿示例。琥珀暂用褐煤图标及孔雀石矿石外观。
+schema: 2
+namespace: ll
+items:
+  malachite:
+    carrier: minecraft:prismarine_crystals
+    name: "<green>孔雀石</green>"
+    model: ll:malachite
+  malachite_ore:
+    carrier: minecraft:brown_mushroom_block
+    name: "<green>孔雀石矿石</green>"
+    model: ll:malachite_ore
+    places: ll:malachite_ore
+  lignite:
+    carrier: minecraft:prismarine_crystals
+    name: "<dark_gray>褐煤</dark_gray>"
+    model: ll:lignite
+  amber_shard:
+    carrier: minecraft:prismarine_crystals
+    name: "<gold>琥珀碎片</gold>"
+    model: ll:lignite
+  amber_ore:
+    carrier: minecraft:brown_mushroom_block
+    name: "<gold>琥珀矿石</gold>"
+    model: ll:malachite_ore
+    places: ll:amber_ore
+
+ores:
+  malachite_ore:
+    placement-item: ll:malachite_ore
+    worlds:
+      world:
+        enabled: true
+        y: [-32, 64]
+        chance: 0.2
+        veins: [2, 4]
+        size: [3, 7]
+        replace: [minecraft:stone, minecraft:deepslate]
+    mining:
+      hardness: 3.0
+      silk-touch: true
+      xp: [0, 2]
+      drops:
+        - {item: "ll:malachite", chance: 1.0, count: 1}
+  amber_ore:
+    placement-item: ll:amber_ore
+    worlds:
+      world:
+        enabled: true
+        y: [12, 48]
+        chance: 0.1
+        veins: [1, 2]
+        size: [2, 4]
+        replace: [minecraft:stone]
+        seed-offset: 41
+        version: 1
+    mining:
+      hardness: 2.5
+      silk-touch: true
+      xp: [1, 3]
+      drops:
+        - {item: "ll:amber_shard", chance: 1.0, count: [1, 2], fortune-extra-max-per-level: 1}

@@ -1,0 +1,23 @@
+name: Shepherd
+version: '${version}'
+main: ll.shepherd.Shepherd
+api-version: '1.21.11'
+folia-supported: true
+depend: [Foundry]
+description: 'Shepherd minerals for Foundry ${foundryVersion}'
+commands:
+  ll:
+    usage: /ll <give|check|reload|pack>
+permissions:
+  shepherd.give:
+    default: op
+  shepherd.check:
+    default: op
+  shepherd.reload:
+    default: op
+  shepherd.mine:
+    default: true
+  shepherd.pack.admin:
+    default: op
+  shepherd.pack.reload:
+    default: true

@@ -1,0 +1,42 @@
+# P03 实服配置。此文件的三个模型均来自 Shepherd-P02-items.zip。
+schema: 2
+namespace: ll
+items:
+  malachite:
+    carrier: minecraft:prismarine_crystals
+    name: "<green>孔雀石</green>"
+    lore: ["<gray>铜矿物</gray>"]
+    model: ll:malachite
+  malachite_ore:
+    carrier: minecraft:brown_mushroom_block
+    name: "<green>孔雀石矿石</green>"
+    model: ll:malachite_ore
+    places: ll:malachite_ore
+  lignite:
+    carrier: minecraft:prismarine_crystals
+    name: "<dark_gray>褐煤</dark_gray>"
+    model: ll:lignite
+
+limits:
+  give-max: 4096
+  refresh-slots-per-tick: 18
+  reload-conflict-retries: 1
+
+ores:
+  malachite_ore:
+    placement-item: ll:malachite_ore
+    worlds:
+      world:
+        enabled: true
+        y: [-32, 64]
+        chance: 0.2
+        veins: [2, 4]
+        size: [3, 7]
+        replace: [minecraft:stone, minecraft:deepslate]
+        seed-offset: 0
+        version: 1
+    mining:
+      hardness: 3.0
+      silk-touch: true
+      drops:
+        - {item: "ll:malachite", chance: 1.0, count: 1, fortune-extra-max-per-level: 0}

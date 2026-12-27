@@ -1,0 +1,104 @@
+# 完整规划样例，当前插件直接可用的字段见同目录 p02.yml。
+# 设计样例，供联调和校验。资源键及地址为示例，实际发布前提供素材和可访问地址。
+schema: 2
+namespace: ll
+limits:
+  give-max: 4096
+  refresh-slots-per-tick: 18
+  max-ore-blocks-per-chunk: 256
+  max-vein-attempts: 64
+  reload-conflict-retries: 1
+
+items:
+  malachite:
+    carrier: minecraft:raw_copper
+    name: "<gradient:#36d28e:#9efbd2>孔雀石</gradient>"
+    lore: ["<gray>铜矿物 · 可从铜矿中采得</gray>"]
+    model: ll:malachite
+    stack: 64
+  malachite_ore:
+    carrier: minecraft:brown_mushroom_block
+    name: "<green>孔雀石矿石</green>"
+    lore: ["<gray>石镐及以上 · 可放置</gray>"]
+    model: ll:malachite_ore
+    places: ll:malachite_ore
+    stack: 64
+  lignite:
+    carrier: minecraft:charcoal
+    name: "<dark_gray>褐煤</dark_gray>"
+    lore: ["<gray>煤矿伴生矿物</gray>"]
+    model: ll:lignite
+    stack: 64
+
+ores:
+  malachite_ore:
+    placement-item: ll:malachite_ore
+    # P02 已复现普通方块状态冲突，仅保留作回归反例，禁止发布此映射
+    carrier-state: "minecraft:brown_mushroom_block[down=false,east=true,north=true,south=false,up=true,west=false]"
+    texture: ll:block/malachite_ore
+    enabled: true
+    worlds:
+      world:
+        enabled: true
+        y: [-32, 64]
+        chance: 0.20
+        veins: [2, 4]
+        size: [3, 7]
+        replace: [minecraft:stone, minecraft:deepslate]
+      world_mines:
+        enabled: false
+        y: [0, 48]
+        chance: 0.35
+        veins: 5
+        size: [4, 8]
+        replace: [minecraft:stone]
+    mining:
+      hardness: 3.0
+      tools: {pickaxe: stone}
+      speed: {wood: 2, gold: 12, stone: 4, copper: 5, iron: 6, diamond: 8, netherite: 9}
+      efficiency-factor: 1.0
+      haste-per-level: 0.20
+      fatigue-multipliers: [0.30, 0.09, 0.0027, 0.00081]
+      wrong-tool: deny
+      hint: "<yellow>需要石镐或更高等级的镐</yellow>"
+      placed: inherit
+      silk-touch: true
+      xp: [0, 2]
+      durability: 1
+      sound: minecraft:block.stone.break
+      particle: minecraft:block
+      drops:
+        - {item: "ll:malachite", chance: 1.0, count: [1, 2], fortune-extra-max-per-level: 1}
+        - {item: "minecraft:flint", chance: 0.05, count: 1, fortune-extra-max-per-level: 0}
+
+bonus-drops:
+  - item: ll:malachite
+    sources:
+      minecraft:copper_ore: {chance: 0.08, count: 1}
+      minecraft:deepslate_copper_ore: {chance: 0.12, count: [1, 2]}
+    fortune: {chance-add-per-level: 0.02, extra-max-per-level: 0}
+  - item: ll:lignite
+    sources:
+      minecraft:coal_ore: {chance: 0.15, count: 1}
+      minecraft:deepslate_coal_ore: {chance: 0.20, count: 1}
+    fortune: {chance-add-per-level: 0.0, extra-max-per-level: 1}
+
+pack:
+  enabled: true
+  mode: external
+  public-base: "https://packs.example.invalid/shepherd/"
+  auto-publish: false
+  keep-versions: 5
+  push-on-join: true
+  required: true
+  rollout: {strategy: delayed, countdown-seconds: 30, batch: 20, interval-ticks: 40}
+  combat: {enabled: false, safe-seconds: 15}
+  retry: {timeout-seconds: 60, attempts-after-first: 1, delay-seconds: 10}
+  circuit: {window-seconds: 120, minimum-sessions: 10, failure-ratio: 0.30}
+  generated:
+    ll:malachite: {kind: flat, texture: ll:item/malachite}
+    ll:malachite_ore: {kind: block, texture: ll:block/malachite_ore}
+  referenced:
+    ll:lignite: {pack: server_base, version: "1", model: ll:lignite}
+  dependencies:
+    server_base: {version: "1", manifest: "imports/server_base.json"}

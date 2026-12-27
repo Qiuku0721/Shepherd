@@ -1,0 +1,62 @@
+# Shepherd schema 2 · 独立教学样例，仅定义两个物品。
+# 已有服务器请按配置指南合并子项。整份覆盖会停用未列出的物品。
+# 复用现有模型即可试用。生成默认关闭，末尾的煤矿伴生奖励默认生效。
+schema: 2
+namespace: ll
+
+items:
+  # 只需要背包物品时，复制下面这个子项到现有 items 下即可。
+  amber_shard:
+    carrier: minecraft:prismarine_crystals
+    name: "<gold>琥珀碎片</gold>"
+    lore: ["<gray>可从琥珀矿石中采得</gray>"]
+    model: ll:sulfur             # 暂用硫磺图。放入 amber_shard.png 后可改成 ll:amber_shard
+    stack: 64
+    enabled: true
+
+  # 需要放置时，同时复制下面的物品和 ores 下的同名规则。
+  amber_ore:
+    carrier: minecraft:brown_mushroom_block
+    name: "<gold>琥珀矿石</gold>"
+    model: ll:malachite_ore      # 暂用孔雀石矿石外观
+    places: ll:amber_ore         # 必须与本物品的完整 ID 相同
+    enabled: true
+
+ores:
+  amber_ore:
+    placement-item: ll:amber_ore
+    mining:
+      hardness: 3.0
+      silk-touch: true
+      xp: [1, 3]
+      drops:
+        - item: ll:amber_shard
+          chance: 1.0           # 100% 命中
+          count: [1, 2]
+          fortune-extra-max-per-level: 1
+    worlds:
+      world:                    # 换成实际世界名。只需放置时可省略整个 worlds
+        enabled: false          # 改成 true 后只对新区块生效
+        y: [-32, 48]
+        chance: 0.15            # 每个新区块 15% 概率尝试生成
+        veins: [1, 3]
+        size: [2, 5]
+        replace: [minecraft:stone, minecraft:deepslate]
+        seed-offset: 0
+        version: 1
+
+# 可选。已有 bonus-drops 时只追加下面的列表项。省略此段即可关闭该奖励。
+bonus-drops:
+  - item: ll:amber_shard
+    sources:
+      minecraft:coal_ore: {chance: 0.05, count: 1}
+      minecraft:deepslate_coal_ore: {chance: 0.08, count: [1, 2]}
+    fortune:
+      chance-add-per-level: 0.01
+      extra-max-per-level: 1
+
+# 全局限制。已有服务器沿用自己的值即可。
+limits:
+  give-max: 4096
+  refresh-slots-per-tick: 18
+  reload-conflict-retries: 1
