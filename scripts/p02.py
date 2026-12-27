@@ -68,10 +68,10 @@ def run(v):
                     wait('P01Guarded joined',1)
                     time.sleep(1.5)
                     assert 'No permission' in (base/'client.log').read_text(encoding='utf8')
-                    cmd('ll give @a ll:malachite 64','P01Miner received 64')
-                    cmd('ll give P01Miner ll:lignite 1','received 1 ll:lignite')
-                    cmd('ll give P01Miner ll:malachite_ore 1','received 1 ll:malachite_ore')
-                    cmd('ll give P01Miner ll:malachite 4096','insufficient space')
+                    cmd('shepherd give @a ll:malachite 64','P01Miner received 64')
+                    cmd('shepherd give P01Miner ll:lignite 1','received 1 ll:lignite')
+                    cmd('shepherd give P01Miner ll:malachite_ore 1','received 1 ll:malachite_ore')
+                    cmd('shepherd give P01Miner ll:malachite 4096','insufficient space')
                     slots = {}
                     for line in (base/'client.log').read_text(encoding='utf8').splitlines():
                         if not line.startswith('P01Miner {'): continue
@@ -93,36 +93,36 @@ def run(v):
                     assert any(p.get('item',{}).get('itemCount')==3 and p['item']['itemId']==slots[36][2]
                         and not p['item'].get('components') for p in admin_packets), 'vanilla give missing'
                     print(v,'vanilla give OK',flush=True)
-                    cmd('ll give P01Guarded ll:malachite 2240', 'P01Guarded received 2240')
+                    cmd('shepherd give P01Guarded ll:malachite 2240', 'P01Guarded received 2240')
                     pos=log.stat().st_size
-                    cmd('ll give @a ll:lignite 1','P01Guarded insufficient space')
+                    cmd('shepherd give @a ll:lignite 1','P01Guarded insufficient space')
                     for name in ('P01Admin','P01Miner'):
                         wait(name+' received 1 ll:lignite',pos)
                     for n in ('0','-1','4097'):
-                        cmd('ll give P01Miner ll:malachite '+n,'1..4096')
-                    cmd('ll give @z ll:malachite 1','Invalid or offline')
+                        cmd('shepherd give P01Miner ll:malachite '+n,'1..4096')
+                    cmd('shepherd give @z ll:malachite 1','Invalid or offline')
                     current=cfg.read_text(encoding='utf8')
                     def change(text,expected,action='reload'):
                         cfg.write_text(text,encoding='utf8')
-                        cmd('ll '+action,expected)
+                        cmd('shepherd '+action,expected)
                     for key in ('gear','tungsten_drill','auto_miner','titanium_pickaxe'):
-                        cmd('ll give P01Miner ll:'+key+' 1','Unknown or disabled')
-                    cmd('ll give P01Miner ll:sulfur 1','received 1 ll:sulfur')
+                        cmd('shepherd give P01Miner ll:'+key+' 1','Unknown or disabled')
+                    cmd('shepherd give P01Miner ll:sulfur 1','received 1 ll:sulfur')
                     change(current.replace('model: ll:lignite','model: ll:missing'),'.model missing')
                     change(current.replace('lignite:', 'malachite:'),'duplicate key')
                     change(current.replace('prismarine_crystals','charcoal'),'migration required')
                     next_cfg=current.replace('  lignite:', '  fresh_mineral:').replace('孔雀石','测试孔雀石')
                     change(next_cfg,'ll:fresh_mineral=added','check')
-                    cmd('ll give P01Miner ll:fresh_mineral 1','Unknown or disabled')
+                    cmd('shepherd give P01Miner ll:fresh_mineral 1','Unknown or disabled')
                     change(next_cfg,'Published')
-                    cmd('ll give P01Miner ll:fresh_mineral 1','received 1 ll:fresh_mineral')
-                    cmd('ll give P01Miner ll:lignite 1','Unknown or disabled')
+                    cmd('shepherd give P01Miner ll:fresh_mineral 1','received 1 ll:fresh_mineral')
+                    cmd('shepherd give P01Miner ll:lignite 1','Unknown or disabled')
                     change('schema: 0','Expected schema')
-                    cmd('ll give P01Miner ll:malachite 1','received 1 ll:malachite')
+                    cmd('shepherd give P01Miner ll:malachite 1','received 1 ll:malachite')
                 else:
                     wait('ll:lignite=disabled',1)
                     wait('ll:fresh_mineral=added',1)
-                    cmd('ll check','Expected schema')
+                    cmd('shepherd check','Expected schema')
             finally:
                 if bot: bot.terminate(); bot.wait()
                 if server.poll() is None:

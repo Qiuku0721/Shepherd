@@ -59,8 +59,8 @@ with log.open('wb') as stream, sp.Popen([home/'bin/java.exe',f'-Djava.io.tmpdir=
             if not action: continue
             control.unlink()
             if action=='stop': break
-            if action in ('ll pack generate','ll pack publish','ll pack check','ll pack rollback','ll pack sendall','ll pack status','ll pack send ProbeBot','ll check','ll reload','ll give ProbeBot ll:lignite 1','ll give ProbeBot ll:malachite 65',
-                          'll give ProbeBot ll:sulfur 1','ll give ProbeBot ll:malachite 64'):
+            if action in ('shepherd pack generate','shepherd pack publish','shepherd pack check','shepherd pack rollback','shepherd pack sendall','shepherd pack status','shepherd pack send ProbeBot','shepherd check','shepherd reload','shepherd give ProbeBot ll:lignite 1','shepherd give ProbeBot ll:malachite 65',
+                          'shepherd give ProbeBot ll:sulfur 1','shepherd give ProbeBot ll:malachite 64'):
                 server.stdin.write((action+'\n').encode())
                 server.stdin.flush()
                 continue

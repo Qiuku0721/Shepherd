@@ -74,8 +74,8 @@ def start(base):
             wait("Done (")
             wait("Shepherd ready")
             if base == stage:
-                wait("Pack generated", "ll pack generate")
-                wait("Pack published", "ll pack publish")
+                wait("Pack generated", "shepherd pack generate")
+                wait("Pack published", "shepherd pack publish")
             sha = json.loads((base / "plugins/Shepherd/releases/active.json").read_text(
                 encoding="utf8"))["current"]["sha1"]
             assert re.fullmatch("[0-9a-f]{40}", sha)

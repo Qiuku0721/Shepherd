@@ -20,8 +20,8 @@
 1. 先保留当前 `config.yml`、`pack.yml`、`pack/` 和已发布的资源包。涉及世界或载体迁移时参照[停服备份与恢复](operations.md)。
 2. 保留已有的顶层键。映射按名称合并，列表按条追加。使用 UTF-8 和空格缩进，建议每层两个空格。禁止重复键。含颜色标签或特殊字符的名称用双引号。
 3. 先放好素材，再保存配置。执行下方指令时，游戏聊天框每次输入一条，等上一步返回结果。服务端控制台省略开头的斜杠。
-4. 运行 `/ll check`，查看 `Preview`。完整合并本例应出现两个 `added` 和规则变更。若看到意外的 `disabled`，先恢复遗漏条目并重新预览。
-5. 运行 `/ll reload`，等待 `Published`。这一步提交矿物配置。重启优先读取上次成功的 `confirmed.yml`。由插件管理 `confirmed.yml`、`pending.yml` 和 `releases/`，日常编辑使用 `config.yml`。
+4. 运行 `/shepherd check`，查看 `Preview`。完整合并本例应出现两个 `added` 和规则变更。若看到意外的 `disabled`，先恢复遗漏条目并重新预览。
+5. 运行 `/shepherd reload`，等待 `Published`。这一步提交矿物配置。重启优先读取上次成功的 `confirmed.yml`。由插件管理 `confirmed.yml`、`pending.yml` 和 `releases/`，日常编辑使用 `config.yml`。
 6. 复用客户端已加载的模型时可直接测试。涉及新模型、图片或推送策略变更时，完成下方资源包发布流程。
 
 ### 最小改动示例
@@ -113,18 +113,18 @@ bonus-drops:
 
 | 顺序 | 指令 | 成功判据 |
 | --- | --- | --- |
-| 1 | `/ll pack check` | 校验已发布矿物引用的素材，返回 `checked` 和摘要 |
-| 2 | `/ll pack generate` | 生成 `releases/<sha1>.zip`。外部托管先上传对应文件 |
-| 3 | `/ll pack publish` | 推送配置与候选包一致，返回 `published` 或确认内容未变 |
-| 4 | `/ll pack status` | 检查当前摘要、暂停状态和在线玩家的 `loaded` 数。玩家可用 `/ll pack reload` 重收已发布的包 |
+| 1 | `/shepherd pack check` | 校验已发布矿物引用的素材，返回 `checked` 和摘要 |
+| 2 | `/shepherd pack generate` | 生成 `releases/<sha1>.zip`。外部托管先上传对应文件 |
+| 3 | `/shepherd pack publish` | 推送配置与候选包一致，返回 `published` 或确认内容未变 |
+| 4 | `/shepherd pack status` | 检查当前摘要、暂停状态和在线玩家的 `loaded` 数。玩家可用 `/shepherd pack reload` 重收已发布的包 |
 
 ## 验收和排错
 
 以下指令适用于已合并完整模板的测试服。逐条执行，先发放碎片和矿石，再用生存模式放置并开采。模板复用硫磺和孔雀石矿石外观，显示名称及掉落应为琥珀。
 
 ```text
-/ll give @s ll:amber_shard 1
-/ll give @s ll:amber_ore 4
+/shepherd give @s ll:amber_shard 1
+/shepherd give @s ll:amber_ore 4
 /give @s minecraft:iron_pickaxe
 /gamemode survival
 ```
@@ -139,7 +139,7 @@ bonus-drops:
 | `exceeds 256` | 按世界重新计算最大生成量，降低脉数或大小上限 |
 | `Unknown or disabled` | 核对完整 ID、启用状态和最近一次 `Published`。仅预览不会生效 |
 | `Shepherd busy` | 等待上一个任务回执后重试 |
-| 发布后需撤回 | 恢复备份的配置和素材，再检查并热重载。必要时用 `/ll pack rollback` 切换到上一包。资源包回滚不会还原配置或世界 |
+| 发布后需撤回 | 恢复备份的配置和素材，再检查并热重载。必要时用 `/shepherd pack rollback` 切换到上一包。资源包回滚不会还原配置或世界 |
 
 ## 给 AI 的任务单
 
