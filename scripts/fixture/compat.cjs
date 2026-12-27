@@ -23,7 +23,7 @@ setInterval(()=>{
    const [,uuid,result]=action.split(' ')
    bot.write('resource_pack_receive',{uuid,result:Number(result)})
  }
- if(action==='self')bot.chat('/ll pack reload')
+ if(action==='self')bot.chat('/shepherd pack reload')
  if(action==='trade')bot.write('window_click',{windowId:id,stateId:state,slot:2,mouseButton:0,mode:1,changedSlots:[],cursorItem:null})
  if(action==='place')bot.write('block_place',{hand:0,location:{x:104,y:201,z:108},direction:2,cursorX:.5,cursorY:.62,cursorZ:0,insideBlock:false,worldBorderHit:false,sequence:++seq})
  if(action==='start'||action==='finish')bot.write('block_dig',{status:action==='start'?0:2,location:{x:104,y:201,z:107},face:2,sequence:++seq})

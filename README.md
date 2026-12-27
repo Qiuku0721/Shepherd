@@ -6,11 +6,13 @@ Shepherd 是 Folia 1.21.11 的矿物管理插件，依赖 Foundry。服主可在
 
 ## 配置与运维
 
+从 v0.1 升级时，停服替换 Shepherd JAR 并重启。根指令由 `/ll` 改为 `/shepherd`，不保留旧别名。请同步修改命令方块、菜单和脚本中的指令，例如 `/shepherd give @s ll:lignite 1`。物品命名空间 `ll:` 和权限节点 `shepherd.*` 保持不变。
+
 - [服主与 AI 配置指南](docs/shepherd-v2/configuration.md) · [带注释的 YAML 模板](docs/shepherd-v2/examples/config-template.yml)
 - [默认矿物配置](src/main/resources/config.yml) · [资源包配置](src/main/resources/pack.yml)
 - [资源包部署](docs/shepherd-v2/packs.md) · [权限、备份和恢复](docs/shepherd-v2/operations.md)
 
-已有服务器请合并配置子项。执行 `/ll check` 查看差异，确认后执行 `/ll reload`。首次发布资源包前，请将下载地址改成客户端可访问的地址。
+已有服务器请合并配置子项。执行 `/shepherd check` 查看差异，确认后执行 `/shepherd reload`。首次发布资源包前，请将下载地址改成客户端可访问的地址。
 
 ## 构建
 

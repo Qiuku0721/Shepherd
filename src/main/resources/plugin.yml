@@ -6,8 +6,8 @@ folia-supported: true
 depend: [Foundry]
 description: 'Shepherd minerals for Foundry ${foundryVersion}'
 commands:
-  ll:
-    usage: /ll <give|check|reload|pack>
+  shepherd:
+    usage: /shepherd <give|check|reload|pack>
 permissions:
   shepherd.give:
     default: op

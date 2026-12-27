@@ -69,17 +69,17 @@ try:
     data=base/'plugins/Shepherd'
     cfg=data/'pack.yml'
     cfg.write_text(cfg.read_text(encoding='utf8').replace('strategy: delayed','strategy: immediate'),encoding='utf8')
-    command(base/'control','ll pack generate')
+    command(base/'control','shepherd pack generate')
     wait_for(lambda:'Pack generated' in read() or 'Pack rejected' in read())
     print(read()[-500:])
     pack=next((base/'plugins/Shepherd/releases').glob('*.zip'))
-    command(base/'control','ll pack publish')
+    command(base/'control','shepherd pack publish')
     wait_for(lambda:'Pack published' in read())
     game=sp.Popen([sys.executable,'scripts/fixture/client.py',str(25800+v),'--pack',pack,'--remote-pack'])
     wait_for(lambda:'PROBE ready ' in read(),90)
     for _ in range(24):
         time.sleep(1)
-        command(base/"control","ll pack status")
+        command(base/"control","shepherd pack status")
         if "loaded=1" in read(): break
     assert "loaded=1" in read(),read()[-800:]
     time.sleep(3)
@@ -104,14 +104,14 @@ try:
     (data/'pack/malachite.png').write_bytes((data/'pack/lignite.png').read_bytes())
     for action in ['generate','publish','rollback']:
         pos=len(read())
-        command(base/'control','ll pack '+action)
+        command(base/'control','shepherd pack '+action)
         if action=='generate':
             wait_for(lambda:'Pack generated' in read()[pos:])
             continue
         wait_for(lambda:'Pack published' in read()[pos:])
         for _ in range(25):
             time.sleep(1)
-            command(base/'control','ll pack status')
+            command(base/'control','shepherd pack status')
             if 'loaded=1' in read()[pos:]: break
         assert 'loaded=1' in read()[pos:]
         time.sleep(10)

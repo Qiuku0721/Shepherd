@@ -23,6 +23,10 @@ public final class OreProbe extends JavaPlugin implements Listener {
     private volatile String mode = "normal";
     private static final Material M = Material.BROWN_MUSHROOM_BLOCK;
     @Override public void onEnable() {
+        var root = getServer().getPluginCommand("shepherd");
+        if (root == null || !root.getPlugin().getName().equals("Shepherd")
+                || getServer().getPluginCommand("ll") != null || getServer().getPluginCommand("shepherd:ll") != null)
+            throw new AssertionError("Expected /shepherd and no /ll in the isolated fixture");
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getPluginManager().registerEvents(generation,this);
         getServer().getPluginManager().registerEvents(stress, this);

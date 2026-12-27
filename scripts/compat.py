@@ -27,7 +27,7 @@ def cmd(action,token):
     pos=len(text())
     send(action)
     return wait(token,pos)
-def change(value,token,action='ll reload'):
+def change(value,token,action='shepherd reload'):
     cfg.write_text(value,encoding='utf8')
     return cmd(action,token)
 def click(action):
@@ -96,13 +96,13 @@ ores:
         - {item: "ll:malachite", chance: 0.0, count: 1}
 """
             changed=candidate.replace('Revised','Rejected').replace('hardness: 3.0','hardness: 4.0')
-            change(changed,'Preview','ll check')
-            cmd('ll give ProbeBot ll:sulfur 1','Unknown or disabled')
+            change(changed,'Preview','shepherd check')
+            cmd('shepherd give ProbeBot ll:sulfur 1','Unknown or disabled')
             before=confirmed.read_bytes()
             pos=len(text())
             change(changed,'Validated candidate #')
             cfg.write_text(candidate,encoding='utf8')
-            send('ll reload')
+            send('shepherd reload')
             wait('Shepherd busy',pos)
             wait('config.yml changed, retry',pos)
             assert before==confirmed.read_bytes()
@@ -114,9 +114,9 @@ ores:
             wait('Published',pos)
             time.sleep(1.1)
             cmd('verify','identity OK')
-            cmd('ll give ProbeBot ll:sulfur 1','received 1 ll:sulfur')
-            cmd('ll give ProbeBot ll:lignite 1','Unknown or disabled')
-            cmd('ll give ProbeBot ll:malachite 65','1..64')
+            cmd('shepherd give ProbeBot ll:sulfur 1','received 1 ll:sulfur')
+            cmd('shepherd give ProbeBot ll:lignite 1','Unknown or disabled')
+            cmd('shepherd give ProbeBot ll:malachite 65','1..64')
             assert 'loot id=' not in mine()
             saved=confirmed.read_bytes()
             for oldstr,newstr,why in [('y: [-32, 64]','y: [-65, 64]','.world.y'),
@@ -160,15 +160,15 @@ ores:
             cmd('verify','identity OK')
             cmd('chest','chest OK')
             cmd('version','version name=Revised hardness=3.0')
-            cmd('ll give ProbeBot ll:lignite 1','Unknown or disabled')
+            cmd('shepherd give ProbeBot ll:lignite 1','Unknown or disabled')
             enabled=candidate.replace('enabled: false','enabled: true').replace('chance: 0.0','chance: 1.0')
             change(enabled,'Published')
-            cmd('ll give ProbeBot ll:lignite 1','received 1 ll:lignite')
+            cmd('shepherd give ProbeBot ll:lignite 1','received 1 ll:lignite')
             assert 'loot id=ll:malachite amount=1' in mine()
             change(enabled.replace('hardness: 3.0','hardness: 4.0'),'Published')
             cmd('version','version name=Revised hardness=4.0')
-            change(enabled.replace('ll:malachite", chance','minecraft:flint", chance'),'Preview','ll check')
-            change((root/'docs/shepherd-v2/examples/p02.yml').read_text(encoding='utf8'),'Preview','ll check')
+            change(enabled.replace('ll:malachite", chance','minecraft:flint", chance'),'Preview','shepherd check')
+            change((root/'docs/shepherd-v2/examples/p02.yml').read_text(encoding='utf8'),'Preview','shepherd check')
             cmd('version','version name=Revised hardness=4.0')
             print(v,'restart, chest, sample and drop rates OK',flush=True)
     finally:
