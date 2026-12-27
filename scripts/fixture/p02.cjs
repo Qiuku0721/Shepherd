@@ -10,9 +10,9 @@ for (const username of ['P01Admin', 'P01Miner', 'P01Guarded']) {
   })
   client.on('login', () => setTimeout(() => {
     client.write('player_loaded', {})
-    if (username === 'P01Miner') client.chat('/ll give @s ll:lignite 1')
+    if (username === 'P01Miner') client.chat('/shepherd give @s ll:lignite 1')
     if (username === 'P01Admin') {
-      client.chat('/ll give @p ll:lignite 2')
+      client.chat('/shepherd give @p ll:lignite 2')
       setTimeout(() => client.chat('/minecraft:give @s minecraft:prismarine_crystals 3'), 650)
     }
     connected.add(username)

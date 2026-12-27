@@ -36,15 +36,15 @@ for phase in range(2):
             if not phase:
                 reuse=multi.replace('model: ll:testgem','model: ll:malachite')
                 cfg.write_text(reuse,encoding='utf8')
-                command('ll check','ll:testgem_ore=added')
-                command('ll reload','Published')
+                command('shepherd check','ll:testgem_ore=added')
+                command('shepherd reload','Published')
                 cfg.write_text(multi,encoding='utf8')
-                command('ll check','.model missing')
+                command('shepherd check','.model missing')
                 for suffix in ('','_ore'):
                     shutil.copy(data/f'pack/malachite{suffix}.png',data/f'pack/testgem{suffix}.png')
-                command('ll check','ll:testgem_ore=updated')
-                command('ll reload','Published')
-                command('ll pack generate','Pack generated')
+                command('shepherd check','ll:testgem_ore=updated')
+                command('shepherd reload','Published')
+                command('shepherd pack generate','Pack generated')
                 with zipfile.ZipFile(next((data/'releases').glob('*.zip'))) as z:
                     for suffix in ('','_ore'):
                         assert f'assets/ll/items/testgem{suffix}.json' in z.namelist()

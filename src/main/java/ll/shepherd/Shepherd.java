@@ -211,7 +211,7 @@ public final class Shepherd extends JavaPlugin implements Listener {
 
     private void complete(CommandSender sender, long job, String message) {
         busy.set(false);
-        reply(sender, "[ll #" + job + "] " + message);
+        reply(sender, "[Shepherd #" + job + "] " + message);
     }
 
     private void reload(CommandSender sender, boolean preview) {
@@ -250,7 +250,7 @@ public final class Shepherd extends JavaPlugin implements Listener {
         } else if (stopped || switching) {
             sender.sendMessage("Shepherd unavailable or busy");
         } else if (args[0].equals("give")) {
-            give(sender, args);
+            give(sender, label, args);
         } else if (args.length != 1) {
             return false;
         } else if (busy.compareAndSet(false, true)) {
@@ -266,12 +266,12 @@ public final class Shepherd extends JavaPlugin implements Listener {
         } else getServer().getGlobalRegionScheduler().execute(this, () -> sender.sendMessage(message));
     }
 
-    private void give(CommandSender sender, String[] args) {
+    private void give(CommandSender sender, String label, String[] args) {
         var snapshot = live;
         int limit = snapshot.rules().giveMax();
         if (args.length != 4 || !args[2].matches("ll:[a-z0-9_-]+")
                 || !args[3].matches("[1-9][0-9]{0,3}") || Integer.parseInt(args[3]) > limit) {
-            sender.sendMessage("/ll give <player|@s|@p|@a> ll:<mineral> <1.." + limit + ">");
+            sender.sendMessage("/" + label + " give <player|@s|@p|@a> ll:<mineral> <1.." + limit + ">");
             return;
         }
         int count = Integer.parseInt(args[3]);

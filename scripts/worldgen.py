@@ -27,7 +27,7 @@ def cmd(action,token):
     pos=len(text())
     send(action)
     return wait(token,pos)
-def change(value,token,action='ll reload'):
+def change(value,token,action='shepherd reload'):
     cfg.write_text(value,encoding='utf8')
     return cmd(action,token)
 

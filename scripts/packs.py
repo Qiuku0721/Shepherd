@@ -28,7 +28,7 @@ def cmd(action, expected):
     send(action)
     return wait(lambda: next((line for line in read()[n:].splitlines() if expected in line),None),15)
 def pack(action,expected=None):
-    return cmd('ll pack '+action,'Pack '+(expected if expected is not None else action+'ed'))
+    return cmd('shepherd pack '+action,'Pack '+(expected if expected is not None else action+'ed'))
 def status(token):
     time.sleep(.28)
     line=pack('status','')
@@ -129,7 +129,7 @@ try:
     wait(lambda:'00000000-0000-0001-0000-000000000001' in client())
     config=data/'config.yml'
     config.write_text(config.read_text(encoding='utf8').replace('孔雀石','Revised'),encoding='utf8')
-    cmd('ll reload','Published ')
+    cmd('shepherd reload','Published ')
     publish('unchanged')
     quiet()
     manifest=data/'pack/base.json'

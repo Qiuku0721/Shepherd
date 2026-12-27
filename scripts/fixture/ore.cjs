@@ -139,7 +139,7 @@ async function settlement() {
     [sample.replace('0.08, count: 1','0.08, count: 65'),/expected integer 1..64/]
   ]) {
     fs.writeFileSync(path.join(base,'plugins/Shepherd/config.yml'),data)
-    fs.writeFileSync(path.join(base,'control'),'ll check')
+    fs.writeFileSync(path.join(base,'control'),'shepherd check')
     await wait(pattern)
   }
   async function reload(chance,silk=true) {
@@ -150,7 +150,7 @@ async function settlement() {
     fs.writeFileSync(path.join(base,'plugins/Shepherd/config.yml'),config+'bonus-drops:\n'+
       ['malachite','lignite'].map(item=>'  - item: ll:'+item+'\n    sources:\n'+
         ['copper_ore','deepslate_copper_ore'].map(t=>'      minecraft:'+t+': {chance: '+chance+', count: 1}\n').join('')).join(''))
-    fs.writeFileSync(path.join(base,'control'),'ll reload')
+    fs.writeFileSync(path.join(base,'control'),'shepherd reload')
     await wait(/Published .*/)
   }
   async function mine(action,expected=[],xp=0,cancel=false) {
