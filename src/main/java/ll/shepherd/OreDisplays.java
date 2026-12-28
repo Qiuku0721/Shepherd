@@ -63,7 +63,7 @@ final class OreDisplays implements Listener {
         display.setItemStack(stack);
     }
 
-    private void scan(Chunk chunk) {
+    void scan(Chunk chunk) {
         var world = chunk.getWorld();
         int x = chunk.getX(), z = chunk.getZ();
         var key = new OreVisibility.Area(world.getUID(), x, z);
