@@ -31,6 +31,8 @@ public final class Shepherd extends JavaPlugin implements Listener {
     private volatile Catalog live = Catalog.EMPTY;
     private volatile boolean switching;
     private volatile boolean stopped = true;
+    private final MineralMenu menu = new MineralMenu(this, this::activeCatalog);
+    private Catalog activeCatalog() { return stopped || switching ? Catalog.EMPTY : live; }
     private OreIndex index;
     private OreDisplays displays;
     volatile WorldRetrogen sweep;
@@ -45,7 +47,7 @@ public final class Shepherd extends JavaPlugin implements Listener {
             // Resolve the identity API before publishing any definitions on older SNAPSHOTs.
             index = new OreIndex(this, () -> stopped ? Catalog.EMPTY : live, FoundryAPI::getLoadedBlocks);
             displays = new OreDisplays(this, () -> live);
-            var mining = new OreMining(this, displays, () -> stopped || switching ? Catalog.EMPTY : live);
+            var mining = new OreMining(this, displays, this::activeCatalog);
 
             saveDefaultConfig();
             var dir = getDataFolder().toPath();
@@ -83,9 +85,10 @@ public final class Shepherd extends JavaPlugin implements Listener {
             packStore = new PackStore(this);
             delivery = new PackDelivery(this, packStore);
             getServer().getPluginManager().registerEvents(delivery, this);
+            getServer().getPluginManager().registerEvents(menu, this);
             getServer().getPluginManager().registerEvents(this, this);
-            getServer().getPluginManager().registerEvents(new ItemRefresh(this, () -> stopped || switching ? Catalog.EMPTY : live), this);
-            getServer().getPluginManager().registerEvents(new MineralGuard(() -> stopped || switching ? Catalog.EMPTY : live), this);
+            getServer().getPluginManager().registerEvents(new ItemRefresh(this, this::activeCatalog), this);
+            getServer().getPluginManager().registerEvents(new MineralGuard(this::activeCatalog), this);
             getServer().getPluginManager().registerEvents(index, this);
             getServer().getPluginManager().registerEvents(displays, this);
             getServer().getPluginManager().registerEvents(displays.visibility, this);
@@ -246,11 +249,14 @@ public final class Shepherd extends JavaPlugin implements Listener {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length > 0 && args[0].equals("pack")) return delivery.command(sender, args);
-        if (args.length == 0 || !Set.of("give", "reload", "check", "retrogen").contains(args[0])) return false;
+        if (args.length == 0 || !Set.of("menu", "give", "reload", "check", "retrogen").contains(args[0])) return false;
         if (!sender.hasPermission("shepherd." + args[0])) {
             sender.sendMessage("No permission");
         } else if (stopped || switching) {
             sender.sendMessage("Shepherd unavailable or busy");
+        } else if (args[0].equals("menu")) {
+            if (sender instanceof Player player) menu.open(player, String.join(" ", Arrays.copyOfRange(args, 1, args.length)));
+            else sender.sendMessage("请在游戏内打开矿物背包。");
         } else if (args[0].equals("give")) {
             give(sender, label, args);
         } else if (args[0].equals("retrogen")) {
@@ -303,7 +309,7 @@ public final class Shepherd extends JavaPlugin implements Listener {
         }
     }
 
-    private static boolean deliver(Player player, Mineral mineral, int count) {
+    static boolean deliver(Player player, Mineral mineral, int count) {
         var inventory = player.getInventory();
         var slots = inventory.getStorageContents();
         var sample = mineral.createItemStack(1);

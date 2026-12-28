@@ -44,6 +44,7 @@ function dig(status) {
 }
 async function test() {
   await wait(/vanilla-neighbors .*down=false,east=true,north=true,south=false,up=true,west=false\] uuid=-/)
+  if (process.argv[3]==='menu') return require('./menu.cjs')({client,wait,pause,base})
   if (process.argv[3]==='p04') return settlement()
   const record=path.join(base,'placed.txt')
   const uuid=await wait(fs.existsSync(record) ? /ready .* uuid=([a-f0-9-]+) .*views=1 model=\[ll:malachite_ore\]/ : /ready .* uuid=([a-f0-9-]+) .*views=0/)
