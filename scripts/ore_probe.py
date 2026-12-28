@@ -1,6 +1,6 @@
 """Local-only test fixture. Run from Shepherd root with a new .p01 subdirectory."""
 from pathlib import Path
-import os, shutil, subprocess as sp, sys, time
+import re, os, shutil, subprocess as sp, sys, time
 base=Path(sys.argv[1]).resolve()
 v=int(sys.argv[2])
 if base.parent != Path('.p01').resolve() or v not in (21,25):
@@ -59,7 +59,7 @@ with log.open('wb') as stream, sp.Popen([home/'bin/java.exe',f'-Djava.io.tmpdir=
             if not action: continue
             control.unlink()
             if action=='stop': break
-            if action in ('shepherd pack generate','shepherd pack publish','shepherd pack check','shepherd pack rollback','shepherd pack sendall','shepherd pack status','shepherd pack send ProbeBot','shepherd check','shepherd reload','shepherd give ProbeBot ll:lignite 1','shepherd give ProbeBot ll:malachite 65',
+            if re.fullmatch(r'shepherd retrogen (?:status|cancel|(?:preview|apply) (?:all|world(?: -?\d+ -?\d+ \d)?))', action) or action in ('shepherd pack generate','shepherd pack publish','shepherd pack check','shepherd pack rollback','shepherd pack sendall','shepherd pack status','shepherd pack send ProbeBot','shepherd check','shepherd reload','shepherd give ProbeBot ll:lignite 1','shepherd give ProbeBot ll:malachite 65',
                           'shepherd give ProbeBot ll:sulfur 1','shepherd give ProbeBot ll:malachite 64'):
                 server.stdin.write((action+'\n').encode())
                 server.stdin.flush()
