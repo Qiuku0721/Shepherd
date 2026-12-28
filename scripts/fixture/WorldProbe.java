@@ -112,6 +112,9 @@ final class WorldProbe implements Listener {
             world.getChunkAtAsync(x,z,!action.equals("gencheck")).thenAccept(c -> {
                 if(c==null) missing.incrementAndGet();
                 else {
+                if ((action.equals("genold") || action.equals("genzero"))
+                        && plugin.getDataFolder().toPath().resolveSibling("pin-old").toFile().exists())
+                    c.addPluginChunkTicket(plugin);
                 var r=index.query(c,new NamespacedKey("ll","malachite_ore"),-64,320);
                 if(r.complete()) complete.incrementAndGet();
                 repairs.addAndGet(r.isolated());

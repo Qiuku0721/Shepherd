@@ -32,6 +32,8 @@ public final class Shepherd extends JavaPlugin implements Listener {
     private volatile boolean switching;
     private volatile boolean stopped = true;
     private OreIndex index;
+    private OreDisplays displays;
+    volatile WorldRetrogen sweep;
     Catalog catalog() { return live; }
     public OreIndex ores() { return index; }
     private Path source, confirmed, pending;
@@ -42,7 +44,7 @@ public final class Shepherd extends JavaPlugin implements Listener {
             verifyFoundry();
             // Resolve the identity API before publishing any definitions on older SNAPSHOTs.
             index = new OreIndex(this, () -> stopped ? Catalog.EMPTY : live, FoundryAPI::getLoadedBlocks);
-            var displays = new OreDisplays(this, () -> live);
+            displays = new OreDisplays(this, () -> live);
             var mining = new OreMining(this, displays, () -> stopped || switching ? Catalog.EMPTY : live);
 
             saveDefaultConfig();
@@ -244,13 +246,15 @@ public final class Shepherd extends JavaPlugin implements Listener {
     @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length > 0 && args[0].equals("pack")) return delivery.command(sender, args);
-        if (args.length == 0 || !Set.of("give", "reload", "check").contains(args[0])) return false;
+        if (args.length == 0 || !Set.of("give", "reload", "check", "retrogen").contains(args[0])) return false;
         if (!sender.hasPermission("shepherd." + args[0])) {
             sender.sendMessage("No permission");
         } else if (stopped || switching) {
             sender.sendMessage("Shepherd unavailable or busy");
         } else if (args[0].equals("give")) {
             give(sender, label, args);
+        } else if (args[0].equals("retrogen")) {
+            Retrogen.start(this, displays, sender, args);
         } else if (args.length != 1) {
             return false;
         } else if (busy.compareAndSet(false, true)) {
@@ -338,6 +342,8 @@ public final class Shepherd extends JavaPlugin implements Listener {
     @Override
     public synchronized void onDisable() {
         stopped = true;
+        var running = sweep;
+        if (running != null) running.cancel();
         if (packStore != null) packStore.close();
         if (index != null) index.stop();
         getServer().getGlobalRegionScheduler().cancelTasks(this);

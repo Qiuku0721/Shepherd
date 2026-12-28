@@ -7,13 +7,15 @@ depend: [Foundry]
 description: 'Shepherd minerals for Foundry ${foundryVersion}'
 commands:
   shepherd:
-    usage: /shepherd <give|check|reload|pack>
+    usage: /shepherd <give|check|reload|retrogen|pack>
 permissions:
   shepherd.give:
     default: op
   shepherd.check:
     default: op
   shepherd.reload:
+    default: op
+  shepherd.retrogen:
     default: op
   shepherd.mine:
     default: true

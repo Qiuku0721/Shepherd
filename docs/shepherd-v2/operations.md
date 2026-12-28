@@ -28,7 +28,7 @@
 2. 在维护窗口内启动。确认 Foundry 启用，日志只出现一次 Shepherd ready。首次生成的 config.yml 提供三种身份。要启用新区块矿脉与原版矿额外奖励，先按实际世界名调整 examples/p04.yml，再将内容写入 plugins/Shepherd/config.yml。既有服逐项合并，保留其他定义及已有载体。
 3. 执行 /shepherd check 和 /shepherd reload，核对变更并等待 Published。配置错误先修正再提交。重启优先使用 confirmed.yml。不要手改 confirmed.yml 或 pending.yml。可在隔离世界从只配置褐煤开始，加入示例的两个孔雀石条目及配套规则，预览应出现两个 added。
 4. 资源包 Shepherd-P05.zip 可交给第三方托管。自管时编辑 plugins/Shepherd/pack.yml，默认回环 URL 只适合本机。执行 /shepherd pack check、/shepherd pack generate，检查 releases 下 ZIP 与地址。外部模式先上传，再 /shepherd pack publish。用 /shepherd pack status 核对当前版本和 loaded。换包前保留旧 URL、ZIP 和源素材。详见 [资源包说明](packs.md)。
-5. 让测试账号重连，核对孔雀石身份、手持与掉落、旧区块奖励、新区块矿脉、精准采集后放置。若有重复掉落、越权、区域线程报错、旧区补矿、普通方块冲突或存档不一致，继续封服排查。
+5. 让测试账号重连，核对孔雀石身份、手持与掉落、旧区块奖励、新区块矿脉、精准采集后放置。若有重复掉落、越权、区域线程报错、非预期旧区补矿、普通方块冲突或存档不一致，继续封服排查。
 
 ## 命令与权限
 
@@ -37,6 +37,7 @@
 | /shepherd give <玩家名或选择器> ll:malachite 64 | shepherd.give | OP |
 | /shepherd check 预览配置 | shepherd.check | OP |
 | /shepherd reload 发布矿物配置 | shepherd.reload | OP |
+| /shepherd retrogen preview、apply、status、cancel [旧区块补矿](configuration.md#旧区块补矿) | shepherd.retrogen | OP |
 | 开采 | shepherd.mine | 所有玩家 |
 | /shepherd pack check、generate、publish、status、rollback、send <玩家>、sendall | shepherd.pack.admin | OP |
 | /shepherd pack reload 自助重新加载 | shepherd.pack.reload | 所有玩家 |
@@ -45,7 +46,7 @@
 
 ## 同一停服点备份
 
-1. 禁止新连接，等待重载、发包和预生成结束，使用 stop 并等待进程完全退出。记录时间、服务器与插件版本、世界名、启用的包版本和外部地址。备份置于服务目录之外，限制访问。
+1. 禁止新连接，等待重载、发包、补矿和预生成结束，使用 stop 并等待进程完全退出。记录时间、服务器与插件版本、世界名、启用的包版本和外部地址。备份置于服务目录之外，限制访问。
 2. 一次复制所有世界目录（含 uid.dat、区域文件、实体、玩家数据及维度）、整个 plugins/Foundry（含 blocks.db 及存在的伴随文件）、整个 plugins/Shepherd（含 config.yml、confirmed.yml、pack.yml、pack、releases 及状态文件）。同时保留配套 JAR、服务端配置及相关插件数据。使用外置玩家存储时同时冻结其写入并保存同一时点快照。
 3. 生成逐文件 SHA-256 清单和归档摘要，在空目录试解压并逐项比对。以只读方式检查 SQLite 的 PRAGMA integrity_check 返回 ok。在验证完成前保留旧备份。
 
@@ -54,4 +55,4 @@
 - 仅包有误时先确认上一版下载可用，执行 /shepherd pack rollback，用 status 和重连确认。该操作不改编辑中的 pack.yml 和源素材，下次生成前要同步修正。
 - 仅配置有误且未产生不兼容世界变更时，将上一版配置写回 config.yml，重新 check 和 reload。改载体、已有世界记录异常或需要退回二进制版本时，执行完整恢复。
 - 完整恢复会丢弃备份点之后的进度。先停服，另存当前现场。用全新目录恢复同一时点的完整文件集和配套运行环境，禁止混用不同时间的世界、数据库、确认配置或包清单。核对清单与数据库完整性，再在隔离地址启动，避免同时占用原服下载端口。
-- 确认身份和放置实例 UUID、普通方块、天然矿数量、隔离记录、玩家库存与包下载摘要。检查旧区块无补矿、日志无跨区异常，验证正常停服后再切回。发现差异时保持维护状态，保留两份现场和日志，禁止清空索引强行上线。
+- 确认身份和放置实例 UUID、普通方块、天然矿数量、隔离记录、玩家库存与包下载摘要。检查旧区块无意外补矿、日志无跨区异常，验证正常停服后再切回。发现差异时保持维护状态，保留两份现场和日志，禁止清空索引强行上线。

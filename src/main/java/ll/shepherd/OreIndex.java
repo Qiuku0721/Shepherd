@@ -38,6 +38,12 @@ public final class OreIndex implements Listener {
         loaded.keySet().removeIf(k -> k.world().equals(uuid));
     }
 
+    // Snapshot keys only; the mutable ledgers remain confined to their regions.
+    void includeLoaded(UUID world, RegionIndex index) {
+        for (var area : loaded.keySet())
+            if (area.world().equals(world)) index.add(area.x(),area.z());
+    }
+
     private static Area key(Chunk c) {
         return new Area(c.getWorld().getUID(),c.getX(),c.getZ());
     }
@@ -77,14 +83,37 @@ public final class OreIndex implements Listener {
         var name=worlds.get(world.getUID());
         if (name==null) return;
         var snapshot=catalog.get();
-        // Stable ID order resolves overlapping veins independently of YAML order.
+        generate(c,l,name,snapshot,false,true);
+    }
+
+    record Result(int decisions,int blocks) {}
+
+    Result retrogen(Chunk c, Catalog snapshot, boolean apply) {
+        var world=c.getWorld();
+        requireLoaded(world,c.getX(),c.getZ());
+        var name=worlds.get(world.getUID());
+        var l=ledger(c);
+        if (name==null || snapshot!=catalog.get() || l.corrupt || l.phase==Phase.PLANNED
+                || !l.removing.isEmpty() || l.entries.values().stream().anyMatch(Entry::isolated))
+            throw new IllegalStateException("Unavailable or unsafe chunk "+key(c));
+        return generate(c,l,name,snapshot,true,apply);
+    }
+
+    private Result generate(Chunk c,OreLedger l,String name,Catalog snapshot,boolean retrofit,boolean apply) {
+        // Plan separately: a preview must not update the live ledger or consume a decision.
+        var additions=new OreLedger();
         var plan=new LinkedHashMap<Integer,Material>();
         snapshot.rules().ores().forEach((id,ore) -> {
             var g=ore.generation().get(name);
-            if (g!=null && g.enabled() && snapshot.items().get(id).spec.enabled())
-                planVeins(c,l,id,g,plan);
+            if (g!=null && g.enabled() && snapshot.items().get(id).spec.enabled() && !l.versions.containsKey(id))
+                planVeins(c,l,id,g,plan,additions,retrofit);
         });
-        if (l.versions.isEmpty()) return;
+        int count=additions.versions.size();
+        if (!apply || count==0) return new Result(count,plan.size());
+        int placed=0;
+        decisions.add(count);
+        l.versions.putAll(additions.versions);
+        l.entries.putAll(additions.entries);
         l.phase=Phase.PLANNED;
         if (!plan.isEmpty()) l.save(c);
         for (var row : plan.entrySet()) {
@@ -92,6 +121,7 @@ public final class OreIndex implements Listener {
             if (b.getType()==row.getValue() && FoundryAPI.getBlockIdentity(b.getLocation()).isEmpty()) {
                 b.setType(Material.BROWN_MUSHROOM_BLOCK,false);
                 if (b.getType()==Material.BROWN_MUSHROOM_BLOCK) {
+                    placed++;
                     generated.increment();
                     continue;
                 }
@@ -100,21 +130,30 @@ public final class OreIndex implements Listener {
         }
         l.phase=Phase.COMPLETE;
         l.save(c);
+        return new Result(count,placed);
+    }
+
+    // Avoid exposed surfaces and never inspect a neighbour in another chunk.
+    private static boolean buried(Chunk c,int p,Set<Material> rocks) {
+        if (Veins.x(p)==0 || Veins.x(p)==15 || Veins.z(p)==0 || Veins.z(p)==15
+                || Veins.y(p)<=c.getWorld().getMinHeight() || Veins.y(p)>=c.getWorld().getMaxHeight()-1) return false;
+        for (int delta : new int[]{1,-1,16,-16,256,-256})
+            if (!rocks.contains(block(c,p+delta).getType())) return false;
+        return true;
     }
 
     private void planVeins(Chunk c,OreLedger l,NamespacedKey mineral,Rules.Generation g,
-                           Map<Integer,Material> plan) {
+                           Map<Integer,Material> plan,OreLedger additions,boolean retrofit) {
         var world=c.getWorld();
         if (g.y().min()<world.getMinHeight() || g.y().max()>=world.getMaxHeight()) {
             failures.increment();
             plugin.getLogger().warning("Invalid generation height "+key(c));
             return;
         }
-        decisions.increment();
         var seed=world.getSeed() ^ world.getUID().getMostSignificantBits() ^ world.getUID().getLeastSignificantBits();
         seed ^= (long)c.getX()*341873128712L ^ (long)c.getZ()*132897987541L;
         var rng=new Random(seed ^ (long)mineral.toString().hashCode()*31L ^ g.offset());
-        l.versions.put(mineral,g.version());
+        additions.versions.put(mineral,g.version());
         if (rng.nextDouble()<g.chance()) {
             int veins=rng.nextInt(g.veins().min(),g.veins().max()+1);
             for (int i=0;i<veins;i++) {
@@ -123,10 +162,11 @@ public final class OreIndex implements Listener {
                     if (plan.containsKey(p) || l.entries.containsKey(p)) return false;
                     var b=block(c,p);
                     var type=b.getType();
-                    if (!g.replace().contains(type) || FoundryAPI.getBlockIdentity(b.getLocation()).isPresent())
+                    if (!g.replace().contains(type) || (retrofit && !buried(c,p,g.replace()))
+                            || FoundryAPI.getBlockIdentity(b.getLocation()).isPresent())
                         return false;
                     plan.put(p,type);
-                    l.entries.put(p,new Entry(Material.BROWN_MUSHROOM_BLOCK,UUID.randomUUID(),mineral,false));
+                    additions.entries.put(p,new Entry(Material.BROWN_MUSHROOM_BLOCK,UUID.randomUUID(),mineral,false));
                     return true;
                 });
             }
