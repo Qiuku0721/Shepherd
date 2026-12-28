@@ -32,8 +32,11 @@
 
 ## 命令与权限
 
+矿物背包的 `shepherd.menu` 独立于 `shepherd.give`，允许玩家在任意游戏模式下反复给自己发放物品，不是只读浏览权限。左键领取 1 个，右键领取一组（取物品堆叠上限与 `limits.give-max` 的较小值）。空间不足时整次取消，不掉落。菜单打开期间无法整理背包。撤权或发布新配置后，点击旧菜单不会发放，请重新打开。
+
 | 命令或行为 | 权限 | 默认 |
 | --- | --- | --- |
+| `/shepherd menu [名称或 ID]` 打开矿物背包并自取 | shepherd.menu | OP |
 | /shepherd give <玩家名或选择器> ll:malachite 64 | shepherd.give | OP |
 | /shepherd check 预览配置 | shepherd.check | OP |
 | /shepherd reload 发布矿物配置 | shepherd.reload | OP |

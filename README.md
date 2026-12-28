@@ -4,6 +4,12 @@ Shepherd 是 Folia 1.21.11 的矿物管理插件，依赖 Foundry。服主可在
 
 默认配置包含 65 个物品 ID。自然生成和原版矿伴生奖励需按世界单独启用。已有地图可由管理员[预览并一键全图补矿](docs/shepherd-v2/configuration.md#旧区块补矿)，不会自动重刷。
 
+## 管理员矿物背包
+
+游戏内输入 `/shepherd menu` 即可领取已启用的物品，不需要切换创造模式。可放置的矿石排在前面，每页 45 项。左键取一个，右键取一组，物品直接进入自己的背包。底栏可以翻页、清除搜索或关闭。
+
+输入 `/shepherd menu 孔雀石` 或 `/shepherd menu ll:malachite` 按名称或 ID 搜索。默认仅 OP 可用，`shepherd.menu` 允许自行领取物品，请勿授予普通玩家。
+
 ## 配置与运维
 
 旧地图先备份，再用 `/shepherd retrogen preview all` 预览。`/shepherd retrogen apply all` 会分批加载所有已挂载且启用矿脉规则的世界中的旧区块并补矿。可将 `all` 换为世界名，使用 `/shepherd retrogen status` 查看进度或 `/shepherd retrogen cancel` 停止。不会自动识别领地，取消不会撤销已写入的矿。

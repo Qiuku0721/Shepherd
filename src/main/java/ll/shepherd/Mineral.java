@@ -23,6 +23,9 @@ final class Mineral extends AbstractItem {
         description = spec.lore().stream().map(line -> mini.deserialize(line)).toList();
     }
 
+    List<Component> description() { return description; }
+    Component title() { return title; }
+
     @Override public boolean isBlockItem() { return spec.places() != null; }
     @Override public NamespacedKey getBlockDefinition() { return spec.places(); }
 

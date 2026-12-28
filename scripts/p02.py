@@ -6,7 +6,7 @@ import csv, zipfile, json, shutil, subprocess as sp, sys, time, hashlib
 root = Path(__file__).resolve().parents[1]
 out = Path(sys.argv[1]).resolve()
 out.mkdir()
-jar = root/'build/libs/Shepherd-0.1.0-SNAPSHOT.jar'
+jar = root/'build/libs/Shepherd-0.1.0.jar'
 print(hashlib.sha256(jar.read_bytes()).hexdigest(),flush=True)
 
 with zipfile.ZipFile(jar) as plugin:
