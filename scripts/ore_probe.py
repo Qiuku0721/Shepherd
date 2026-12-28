@@ -34,7 +34,7 @@ assert not (base/'control').exists()
 shutil.copy(Path('.p01/identity/build/libs/Foundry-0.0.1.4-SNAPSHOT.jar'),base/'plugins/Foundry.jar')
 classes=base/'probe'
 classes.mkdir(exist_ok=True)
-cp=os.pathsep.join(map(str,[*Path('build/libs').glob('Shepherd-*.jar'),*template.glob('libraries/**/*.jar'),*Path('.p01/identity/foundry-api/build/libs').glob('*.jar')]))
+cp=os.pathsep.join(map(str,[Path('build/libs/Shepherd-0.1.0.jar'),*template.glob('libraries/**/*.jar'),*Path('.p01/identity/foundry-api/build/libs').glob('*.jar')]))
 probe=Path('scripts/fixture/OreProbe.java')
 if sys.argv[3:]==['multi']:
     variant=base/'OreProbe.java'
@@ -43,7 +43,7 @@ if sys.argv[3:]==['multi']:
 sp.run([Path.home()/'.jdks/ms-21.0.11/bin/javac.exe','-proc:none','-encoding','UTF-8','--release','21','-cp',cp,'-d',classes,probe,'scripts/fixture/StressProbe.java','scripts/fixture/CompatProbe.java','scripts/fixture/WorldProbe.java'],check=True)
 shutil.copy('scripts/fixture/probe.yml',classes/'plugin.yml')
 sp.run([home/'bin/jar.exe','cf',base/'plugins/OreProbe.jar','-C',classes,'.'],check=True)
-shutil.copy('build/libs/Shepherd-0.1.0-SNAPSHOT.jar',base/'plugins/Shepherd.jar')
+shutil.copy('build/libs/Shepherd-0.1.0.jar',base/'plugins/Shepherd.jar')
 log=base/('run-%d.log'%time.time())
 print(log,flush=True)
 with log.open('wb') as stream, sp.Popen([home/'bin/java.exe',f'-Djava.io.tmpdir={base/"tmp"}',
