@@ -19,6 +19,7 @@ public final class OreProbe extends JavaPlugin implements Listener {
     private final WorldProbe generation=new WorldProbe(this);
     private final CompatProbe compat = new CompatProbe(this);
     private final StressProbe stress = new StressProbe(this);
+    private org.bukkit.permissions.PermissionAttachment menuPermission;
     private volatile boolean measureXp;
     private volatile String mode = "normal";
     private static final Material M = Material.BROWN_MUSHROOM_BLOCK;
@@ -101,6 +102,26 @@ public final class OreProbe extends JavaPlugin implements Listener {
     @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args) {
         if (!(sender instanceof ConsoleCommandSender) || args.length!=1) return true;
         if(generation.handle(args[0]) || stress.handle(args[0]) || compat.handle(args[0])) return true;
+        if (args[0].startsWith("menu")) {
+            var player = getServer().getPlayerExact("ProbeBot");
+            if (player != null) player.getScheduler().run(this, task -> {
+                if (args[0].equals("menuon")) {
+                    player.getInventory().clear();
+                    menuPermission = player.addAttachment(this,"shepherd.menu",true);
+                } else if (args[0].equals("menuoff")) menuPermission.remove();
+                else if (args[0].equals("menufull")) {
+                    for (int i=0; i<36; i++) if (player.getInventory().getItem(i)==null)
+                        player.getInventory().setItem(i,new ItemStack(Material.STONE,64));
+                }
+                var ore = FoundryAPI.getRegistryManager().getRegistry(FoundryRegistries.ITEMS)
+                        .get(new NamespacedKey("ll","malachite_ore")).orElseThrow().createItemStack(1);
+                int count = java.util.Arrays.stream(player.getInventory().getStorageContents())
+                        .filter(ore::isSimilar).mapToInt(ItemStack::getAmount).sum();
+                log(args[0]+" allowed="+player.hasPermission("shepherd.menu")+" ore="+count+" top="
+                        +player.getOpenInventory().getTopInventory().getSize()+" cursor="+player.getItemOnCursor().getAmount());
+            },null);
+            return true;
+        }
         mode=args[0];
         if(mode.equals("copper")) measureXp=true;
         for(var p:getServer().getOnlinePlayers()) p.getScheduler().run(this,t->{

@@ -7,8 +7,11 @@ depend: [Foundry]
 description: 'Shepherd minerals for Foundry ${foundryVersion}'
 commands:
   shepherd:
-    usage: /shepherd <give|check|reload|retrogen|pack>
+    usage: /shepherd <menu|give|check|reload|retrogen|pack>
 permissions:
+  shepherd.menu:
+    description: Open the mineral menu and take items for yourself
+    default: op
   shepherd.give:
     default: op
   shepherd.check:
