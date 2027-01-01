@@ -247,9 +247,14 @@ public final class Shepherd extends JavaPlugin implements Listener {
     }
 
     @Override
+    public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
+        return CommandSuggestions.complete(sender, args, activeCatalog(), bounds.keySet());
+    }
+
+    @Override
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (args.length > 0 && args[0].equals("pack")) return delivery.command(sender, args);
-        if (args.length == 0 || !Set.of("menu", "give", "reload", "check", "retrogen").contains(args[0])) return false;
+        if (args.length == 0 || !CommandSuggestions.COMMANDS.contains(args[0])) return false;
         if (!sender.hasPermission("shepherd." + args[0])) {
             sender.sendMessage("No permission");
         } else if (stopped || switching) {
