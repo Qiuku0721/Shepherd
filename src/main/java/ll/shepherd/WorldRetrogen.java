@@ -20,6 +20,7 @@ final class WorldRetrogen {
     private final Catalog snapshot;
     private final boolean apply;
     private final String scope;
+    private final NamespacedKey filter;
     private final CompletableFuture<Deque<Batch>> inventory = new CompletableFuture<>();
     private final List<Request> active = new ArrayList<>();
     private volatile boolean cancelled;
@@ -31,21 +32,22 @@ final class WorldRetrogen {
     private boolean aborted;
     private long total, checked, missing, failed, chunks, decisions, blocks, previous;
 
-    private WorldRetrogen(Shepherd plugin, OreDisplays displays, CommandSender sender, boolean apply, String scope) {
+    private WorldRetrogen(Shepherd plugin, OreDisplays displays, CommandSender sender, boolean apply, String scope, NamespacedKey filter) {
         this.plugin = plugin;
         this.displays = displays;
         this.sender = sender;
         this.apply = apply;
         this.scope = scope;
+        this.filter = filter;
         snapshot = plugin.catalog();
     }
 
-    static void start(Shepherd plugin, OreDisplays displays, CommandSender sender, boolean apply, String scope) {
+    static void start(Shepherd plugin, OreDisplays displays, CommandSender sender, boolean apply, String scope, NamespacedKey filter) {
         if (!plugin.busy.compareAndSet(false, true)) {
             sender.sendMessage("Shepherd busy");
             return;
         }
-        var job = new WorldRetrogen(plugin, displays, sender, apply, scope);
+        var job = new WorldRetrogen(plugin, displays, sender, apply, scope, filter);
         plugin.sweep = job;
         try {
             plugin.getLogger().info(sender.getName() + " requested world retrogen " + (apply ? "apply " : "preview ") + scope);
@@ -65,10 +67,7 @@ final class WorldRetrogen {
         var targets = new ArrayList<Target>();
         for (var world : Bukkit.getWorlds()) {
             if (!scope.equals("all") && !scope.equals(world.getName())) continue;
-            if (snapshot.rules().ores().entrySet().stream().anyMatch(e -> {
-                var rule = e.getValue().generation().get(world.getName());
-                return rule != null && rule.enabled() && snapshot.items().get(e.getKey()).spec.enabled();
-            })) targets.add(new Target(world, world.getUID(), world.getWorldPath(), world.getEnvironment()));
+            if (snapshot.rules().hasGeneration(snapshot,world.getName(),filter)) targets.add(new Target(world, world.getUID(), world.getWorldPath(), world.getEnvironment()));
         }
         Bukkit.getAsyncScheduler().runNow(plugin, task -> {
             try {
@@ -100,7 +99,7 @@ final class WorldRetrogen {
                 if (!inventory.isDone()) return;
                 batches = inventory.join();
                 if (batches.isEmpty()) {
-                    finish(task, "No enabled ore generation rules for loaded world(s): " + scope);
+                    finish(task, "No enabled ore generation rules for loaded world(s): " + scope + (filter == null ? "" : " ore=" + filter));
                     return;
                 }
                 for (var batch : batches) total += batch.index.size();
@@ -174,7 +173,7 @@ final class WorldRetrogen {
     }
 
     private String summary() {
-        return "Retrogen " + (apply ? "apply" : "preview") + " scope=" + scope + " candidates=" + total
+        return "Retrogen " + (apply ? "apply" : "preview") + " scope=" + scope + (filter == null ? "" : " ore=" + filter) + " candidates=" + total
                 + " checked=" + checked + " missing=" + missing + " chunks=" + chunks + " decisions=" + decisions
                 + " blocks=" + blocks + " failed=" + failed + " remaining=" + (total - checked - missing - failed)
                 + " active=" + active.size() + " window=" + window + (aborted ? " aborted" : cancelled ? " cancelled" : "");
@@ -214,7 +213,7 @@ final class WorldRetrogen {
             if (!claim.compareAndSet(false, true)) return;
             try {
                 if (cancelled || !plugin.isEnabled()) { result.cancel(false); return; }
-                var delta = plugin.ores().retrogen(chunk, snapshot, apply);
+                var delta = plugin.ores().retrogen(chunk, snapshot, apply, filter);
                 if (apply && delta.blocks() > 0) displays.scan(chunk);
                 result.complete(delta);
             } catch (RuntimeException ex) { result.completeExceptionally(ex); }

@@ -9,15 +9,23 @@ import java.util.concurrent.ThreadLocalRandom;
 /** World settings apply only to generation. */
 record Rules(int giveMax, int refreshSlots, int retries, Map<NamespacedKey,Ore> ores,
              Map<Material,List<Drop>> bonuses) {
-    record Ore(double hardness, boolean silk, Range xp, List<Drop> drops, Map<String,Generation> generation) {}
+    record Ore(double hardness, boolean silk, Range xp, List<Drop> drops, Map<String,Generation> generation,
+               boolean natural, boolean retrogen) {
+        boolean allows(String world, boolean retrofit) {
+            var rule = generation.get(world);
+            return (retrofit ? retrogen : natural) && rule != null && rule.enabled();
+        }
+    }
     record Range(int min, int max) {}
-    record Generation(boolean enabled, Range y, double chance, Range veins, Range size,
+    record Generation(boolean enabled, Range y, Integer peakY, double chance, Range veins, Range size,
                       Set<Material> replace, int offset, int version) {
         private static List<Integer> pair(Range r) { return List.of(r.min,r.max); }
         Map<String,Object> save() {
-            return Map.of("enabled",enabled,"y",pair(y),"chance",chance,"veins",pair(veins),
+            var fields = new LinkedHashMap<String,Object>(Map.of("enabled",enabled,"y",pair(y),"chance",chance,"veins",pair(veins),
                     "size",pair(size),"seed-offset",offset,"version",version,
-                    "replace",replace.stream().map(m -> m.getKey().toString()).sorted().toList());
+                    "replace",replace.stream().map(m -> m.getKey().toString()).sorted().toList()));
+            if (peakY != null) fields.put("peak-y",peakY);
+            return fields;
         }
     }
 
@@ -28,10 +36,10 @@ record Rules(int giveMax, int refreshSlots, int retries, Map<NamespacedKey,Ore> 
     }
 
     private static Generation generation(Object value,String path) {
-        var f = Catalog.section(value,path,"enabled","y","chance","veins","size","replace","seed-offset","version");
+        var f = Catalog.section(value,path,"enabled","y","peak-y","chance","veins","size","replace","seed-offset","version");
         var y = range(f.get("y"),path+".y",-2032,2031);
         // P02 height-only entries must never silently enable generation.
-        if (f.size()==1) return new Generation(false,y,0,new Range(1,1),new Range(1,1),Set.of(Material.STONE),0,1);
+        if (f.size()==1) return new Generation(false,y,null,0,new Range(1,1),new Range(1,1),Set.of(Material.STONE),0,1);
         if (!(f.get("enabled") instanceof Boolean enabled))
             throw new IllegalArgumentException(path+".enabled requires true/false");
         var veins = quantity(f.get("veins"),path+".veins",256);
@@ -48,7 +56,8 @@ record Rules(int giveMax, int refreshSlots, int retries, Map<NamespacedKey,Ore> 
                 throw new IllegalArgumentException(path+".replace invalid rock "+entry);
             rocks.add(m);
         }
-        return new Generation(enabled,y,number(f.get("chance"),path+".chance",0,1),veins,size,
+        Integer peak = f.containsKey("peak-y") ? integer(f.get("peak-y"),path+".peak-y",y.min,y.max) : null;
+        return new Generation(enabled,y,peak,number(f.get("chance"),path+".chance",0,1),veins,size,
                 Set.copyOf(rocks),option(f,"seed-offset",path,0,Integer.MIN_VALUE,Integer.MAX_VALUE),
                 option(f,"version",path,1,1,Integer.MAX_VALUE));
     }
@@ -111,8 +120,8 @@ record Rules(int giveMax, int refreshSlots, int retries, Map<NamespacedKey,Ore> 
             String raw=String.valueOf(row.get("item"));
             var key=NamespacedKey.fromString(raw);
             var item=key==null ? null : items.get(key);
-            if (item==null || !key.toString().equals(raw) || item.isBlockItem())
-                throw new IllegalArgumentException(path+".item expected registered non-block mineral");
+            if (item==null || !key.toString().equals(raw) || item.isBlockItem() || item.spec.premiumOnly())
+                throw new IllegalArgumentException(path+".item expected registered non-block mineral eligible for drops");
             var fortune=child(row,"fortune",path+".fortune","chance-add-per-level","extra-max-per-level");
             int cap=item.spec.stack();
             int extra=option(fortune,"extra-max-per-level",path+".fortune",0,0,(cap-1)/3);
@@ -148,7 +157,7 @@ record Rules(int giveMax, int refreshSlots, int retries, Map<NamespacedKey,Ore> 
             if (!item.isBlockItem()) continue;
             var id = item.getId();
             var path = "ores." + id.getKey();
-            var ore = child(definitions,id.getKey(),path,"placement-item","mining","worlds");
+            var ore = child(definitions,id.getKey(),path,"placement-item","mining","worlds","natural-generation","retrogen-enabled");
             if (definitions.containsKey(id.getKey()) && !id.toString().equals(ore.get("placement-item")))
                 throw new IllegalArgumentException(path+".placement-item expected registered "+id);
             ores.put(id,readOre(id,ore,items));
@@ -161,6 +170,17 @@ record Rules(int giveMax, int refreshSlots, int retries, Map<NamespacedKey,Ore> 
                 option(limits,"refresh-slots-per-tick","limits",18,1,18),
                 option(limits,"reload-conflict-retries","limits",1,0,1),Collections.unmodifiableMap(ores),
                 bonuses(root.containsKey("bonus-drops") ? root.get("bonus-drops") : List.of(),items));
+    }
+
+    private static boolean toggle(Map<?,?> fields, String name, String path, boolean fallback) {
+        if (!fields.containsKey(name)) return fallback;
+        if (fields.get(name) instanceof Boolean value) return value;
+        throw new IllegalArgumentException(path+"."+name+" expected boolean");
+    }
+
+    boolean hasGeneration(Catalog catalog, String world, NamespacedKey filter) {
+        return ores.entrySet().stream().anyMatch(e -> (filter == null || filter.equals(e.getKey()))
+                && e.getValue().allows(world,true) && catalog.items().get(e.getKey()).spec.enabled());
     }
 
     private static Ore readOre(NamespacedKey id, Map<?,?> ore, Map<NamespacedKey,Mineral> items) {
@@ -184,7 +204,7 @@ record Rules(int giveMax, int refreshSlots, int retries, Map<NamespacedKey,Ore> 
             String name=id.getKey();
             if (name.endsWith("_ore") && name.length()>4) {
                 var raw=new NamespacedKey("ll",name.substring(0,name.length()-4));
-                if (items.containsKey(raw) && !items.get(raw).isBlockItem())
+                if (items.containsKey(raw) && !items.get(raw).isBlockItem() && !items.get(raw).spec.premiumOnly())
                     drops.add(new Drop(raw,null,1,1,1,0,0));
             }
         } else {
@@ -202,6 +222,8 @@ record Rules(int giveMax, int refreshSlots, int retries, Map<NamespacedKey,Ore> 
                 if ((item==null && (vanilla==null || !vanilla.isItem() || vanilla.isAir()
                         || !vanilla.getKey().equals(key))) || (item!=null && item.isBlockItem()))
                     throw new IllegalArgumentException(path+".item unknown or placeable mineral "+raw);
+                if (item != null && item.spec.premiumOnly())
+                    throw new IllegalArgumentException(path+".item is premium-only: "+raw);
                 int cap=item==null ? vanilla.getMaxStackSize() : item.spec.stack();
                 int fortune=option(row,"fortune-extra-max-per-level",path,0,0,(cap-1)/3);
                 int available=cap-3*fortune;
@@ -225,15 +247,19 @@ record Rules(int giveMax, int refreshSlots, int retries, Map<NamespacedKey,Ore> 
                 xp=new Range(fixed,fixed);
             }
         }
+        // Legacy rules enabled both entry points through the per-world switch.
+        boolean legacy = !ore.containsKey("natural-generation") && !ore.containsKey("retrogen-enabled")
+                && settings.values().stream().anyMatch(Generation::enabled);
         return new Ore(hardness,!Boolean.FALSE.equals(mining.get("silk-touch")),xp,
-                List.copyOf(drops),Map.copyOf(settings));
+                List.copyOf(drops),Map.copyOf(settings),
+                toggle(ore,"natural-generation",pathPrefix,legacy), toggle(ore,"retrogen-enabled",pathPrefix,legacy));
     }
 
     void validate(Map<String,Range> worlds) {
         var totals = new HashMap<String,Integer>();
         ores.forEach((id,ore)->ore.generation.forEach((name,g)->{
             String pathPrefix="ores."+id.getKey();
-            if (g.enabled && totals.merge(name,g.veins.max*g.size.max,Integer::sum)>256)
+            if (g.enabled && (ore.natural || ore.retrogen) && totals.merge(name,g.veins.max*g.size.max,Integer::sum)>256)
                 throw new IllegalArgumentException("ores combined generation exceeds 256 blocks in "+name);
             var range=g.y;
             var bounds=worlds.get(name);
@@ -258,6 +284,7 @@ record Rules(int giveMax, int refreshSlots, int retries, Map<NamespacedKey,Ore> 
             var worlds=new TreeMap<String,Object>();
             ore.generation.forEach((key,g)->worlds.put(key,g.save()));
             definitions.put(id.getKey(),Map.of("placement-item",id.toString(),"worlds",worlds,
+                    "natural-generation",ore.natural,"retrogen-enabled",ore.retrogen,
                     "mining",Map.of("hardness",ore.hardness,"xp",List.of(ore.xp.min,ore.xp.max),
                             "silk-touch",ore.silk,"drops",ore.drops.stream().map(Drop::save).toList())));
         });

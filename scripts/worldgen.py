@@ -41,7 +41,7 @@ def test(action,count=1):
     return tuple(map(int,re.search(r'complete=(\d+) blocks=(\d+) repairs=(\d+) hash=(-?\d+) absent=(\d+)',line).groups()))
 for phase in ['first','restart']:
     old=set(base.glob('run-*.log'))
-    server=sp.Popen([sys.executable,root/'scripts/ore_probe.py',base,str(v)],cwd=root)
+    server=sp.Popen([sys.executable,root/'scripts/ore_probe.py',base,str(v),'retrogen'],cwd=root)
     bot=None
     try:
         for _ in range(600):

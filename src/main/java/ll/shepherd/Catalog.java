@@ -12,8 +12,8 @@ record Catalog(Map<NamespacedKey, Mineral> items, Map<NamespacedKey, AbstractBlo
     static final Catalog EMPTY = new Catalog(Map.of(), Map.of(), Rules.DEFAULT);
 
     record Spec(Material carrier, String name, List<String> lore, int stack,
-                NamespacedKey model, NamespacedKey places, boolean enabled) {
-        Spec disabled() { return new Spec(carrier, name, lore, stack, model, places, false); }
+                NamespacedKey model, NamespacedKey places, boolean enabled, boolean premiumOnly) {
+        Spec disabled() { return new Spec(carrier, name, lore, stack, model, places, false, premiumOnly); }
     }
 
     private static void require(boolean ok, String path) {
@@ -31,8 +31,12 @@ record Catalog(Map<NamespacedKey, Mineral> items, Map<NamespacedKey, AbstractBlo
 
     private static Spec read(NamespacedKey id, Object value) {
         String path = "items." + id.getKey();
-        var entry = section(value, path, "carrier", "name", "lore", "stack", "model", "places", "enabled");
+        var entry = section(value, path, "carrier", "name", "lore", "stack", "model", "places", "enabled", "premium-only");
         boolean ore = entry.containsKey("places");
+        require(!entry.containsKey("premium-only") || entry.get("premium-only") instanceof Boolean,
+                path + ".premium-only expected boolean");
+        boolean premium = Boolean.TRUE.equals(entry.get("premium-only"));
+        require(!premium || !ore, path + ".premium-only requires a non-placeable item");
         Material material = ore ? Material.BROWN_MUSHROOM_BLOCK : Material.PRISMARINE_CRYSTALS;
         require(material.getKey().toString().equals(entry.get("carrier")),
                 path + ".carrier expected " + material.getKey() + " (migration required)");
@@ -48,7 +52,7 @@ record Catalog(Map<NamespacedKey, Mineral> items, Map<NamespacedKey, AbstractBlo
         require(entry.get("model") instanceof String key && key.matches("ll:[a-z0-9_-]+") && !key.matches(".*_crack_[0-9]+"), path + ".model expected ll:<model_name>");
         return new Spec(material, (String) entry.get("name"), ((List<?>) lines).stream().map(String.class::cast).toList(),
                 (int) stack, NamespacedKey.fromString((String) entry.get("model")), ore ? id : null,
-                !Boolean.FALSE.equals(entry.get("enabled")));
+                !Boolean.FALSE.equals(entry.get("enabled")), premium);
     }
 
     static Catalog parse(String source, Catalog previous) {
@@ -97,6 +101,7 @@ record Catalog(Map<NamespacedKey, Mineral> items, Map<NamespacedKey, AbstractBlo
             row.put("stack", s.stack());
             row.put("model", s.model().toString());
             row.put("enabled", s.enabled());
+            if (s.premiumOnly()) row.put("premium-only", true);
             if (s.places() != null) row.put("places", s.places().toString());
             entries.put(id.getKey(), row);
         });

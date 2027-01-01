@@ -25,6 +25,8 @@ items:
 ores:
   amber_ore:
     placement-item: ll:amber_ore
+    natural-generation: false   # 新区块开关
+    retrogen-enabled: false     # 旧区块手动补矿开关
     mining:
       hardness: 3.0
       silk-touch: true
@@ -36,8 +38,9 @@ ores:
           fortune-extra-max-per-level: 1
     worlds:
       world:                    # 换成实际世界名。只需放置时可省略整个 worlds
-        enabled: false          # 改成 true 后只对新区块生效
+        enabled: true           # 世界开关，仍需启用上面的对应模式
         y: [-32, 48]
+        peak-y: 8               # 可选，矿脉起点偏向这个高度
         chance: 0.15            # 每个新区块 15% 概率尝试生成
         veins: [1, 3]
         size: [2, 5]

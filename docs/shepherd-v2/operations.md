@@ -1,12 +1,14 @@
 # Shepherd 0.1 候选版运维手册
 
-适用 Folia 1.21.11-14，Java 21 或 25。交付包内的 Shepherd 0.1.0-SNAPSHOT 与 Foundry 0.0.1.4-SNAPSHOT（dev cfdce61）配套使用。同版本号旧 Foundry 可能缺少身份接口。以 SHA256SUMS.txt 为准，避免重复安装。RC01 交付包包含三项默认物品，当前开发版包含 65 项。数值与下载地址需服主定稿。
+适用 Folia 1.21.11-14，Java 21 或 25。交付包内的 Shepherd 0.1.0-SNAPSHOT 与 Foundry 0.0.1.4-SNAPSHOT（dev cfdce61）配套使用。同版本号旧 Foundry 可能缺少身份接口。以 SHA256SUMS.txt 为准，避免重复安装。RC01 交付包包含三项默认物品，当前开发版包含 72 项。数值与下载地址需服主定稿。
 
 ## 从 v0.1 迁移指令
 
 停服替换插件并重启，单独重载配置不会更新指令注册。将脚本、菜单、命令方块中的根指令 `/ll` 更新为 `/shepherd`，控制台使用 `shepherd`。旧指令没有别名。只替换指令名，保留 `ll:lignite` 等物品 ID、资源包路径和原有权限。仅此次改名无需迁移世界或重新发布资源包。
 
 ## 升级到 65 项默认配置
+
+此节记录早期 65 项配置的升级。当前 72 项配置的世界规则、补矿开关与黑玉限制见[配置指南](configuration.md#新区块生成)。
 
 新装时自动生成[完整配置](../../src/main/resources/config.yml)。旧服升级前停服备份，换用新 JAR 后启动一次，插件会补齐 pack 目录缺失的内置素材，并保留已有同名文件。将新版 items 下从 sulfur 到 iron_chip 的 62 个条目合并到 plugins/Shepherd/config.yml 的 items 下。已有同名自定义项逐项核对，保留原有规则。执行 `/shepherd check` 和 `/shepherd reload`，确认 Published，再按[资源包说明](packs.md)检查、生成和发布。
 

@@ -24,6 +24,11 @@ if not base.exists():
         config=base/'plugins/Shepherd/config.yml'
         config.parent.mkdir()
         config.write_text(initial,encoding='utf8')
+    if sys.argv[3:]==['retrogen']:
+        initial=Path('src/main/resources/config.yml').read_text(encoding='utf8')
+        config=base/'plugins/Shepherd/config.yml'
+        config.parent.mkdir()
+        config.write_text(initial.replace('natural-generation: true','natural-generation: false'),encoding='utf8')
     marker.write_text(str(v))
 if not marker.exists() or marker.read_text()!=str(v):
     raise ValueError('Refusing to modify a non-fixture server')
@@ -59,12 +64,12 @@ with log.open('wb') as stream, sp.Popen([home/'bin/java.exe',f'-Djava.io.tmpdir=
             if not action: continue
             control.unlink()
             if action=='stop': break
-            if re.fullmatch(r'shepherd retrogen (?:status|cancel|(?:preview|apply) (?:all|world(?: -?\d+ -?\d+ \d)?))', action) or action in ('shepherd pack generate','shepherd pack publish','shepherd pack check','shepherd pack rollback','shepherd pack sendall','shepherd pack status','shepherd pack send ProbeBot','shepherd check','shepherd reload','shepherd give ProbeBot ll:lignite 1','shepherd give ProbeBot ll:malachite 65',
+            if re.fullmatch(r'shepherd retrogen (?:status|cancel|(?:preview|apply) (?:all|world(?: -?\d+ -?\d+ \d)?)(?: --ore ll:[a-z0-9_-]+)?)', action) or action in ('shepherd pack generate','shepherd pack publish','shepherd pack check','shepherd pack rollback','shepherd pack sendall','shepherd pack status','shepherd pack send ProbeBot','shepherd check','shepherd reload','shepherd give ProbeBot ll:lignite 1','shepherd give ProbeBot ll:malachite 65',
                           'shepherd give ProbeBot ll:sulfur 1','shepherd give ProbeBot ll:malachite 64'):
                 server.stdin.write((action+'\n').encode())
                 server.stdin.flush()
                 continue
-            assert action in ('menuon','menuoff','menufull','menucheck','genlegacy','genlegacycheck','genmulti','collectsilk','packneighbor','packcombat','packother','packgem','packcoal','packdrop','packinspect','restoreperm','deep','placecu','copper','fortune','late','nodrop','vetoloot','replace','revoke','genrestore','genmix','gencheck','genoff','genold','genbulk','genzero','gennet','gennetnew','genstop','ore','deny','vanilla','axe','pick','cancel','wood','gold','iron','diamond','eff','fatigue','haste','turn','silk','warm','away','home','observe','wall','load0','load256','load1024','load2048','seal','window','open','far','back','drain','seed','verify','chest','auto','craft','trade','normaltrade','paid','normalpaid','version','bump')
+            assert action in ('menuon','menuoff','menufull','menucheck','genpresets','gennetpresets','genlegacy','genlegacycheck','genmulti','collectsilk','packneighbor','packcombat','packother','packgem','packcoal','packdrop','packinspect','restoreperm','deep','placecu','copper','fortune','late','nodrop','vetoloot','replace','revoke','genrestore','genmix','gencheck','genoff','genold','genbulk','genzero','gennet','gennetnew','genstop','ore','deny','vanilla','axe','pick','cancel','wood','gold','iron','diamond','eff','fatigue','haste','turn','silk','warm','away','home','observe','wall','load0','load256','load1024','load2048','seal','window','open','far','back','drain','seed','verify','chest','auto','craft','trade','normaltrade','paid','normalpaid','version','bump')
             server.stdin.write(('probe '+action+'\n').encode())
             server.stdin.flush()
     finally:
