@@ -2,7 +2,7 @@
 
 Shepherd 是 Folia 1.21.11 的矿物管理插件，依赖 Foundry。服主可在 YAML 中定义物品、矿石、矿脉、开采掉落和原版矿伴生奖励，并生成和推送资源包。
 
-默认配置包含 65 个物品 ID。自然生成和原版矿伴生奖励需按世界单独启用。已有地图可由管理员[预览并一键全图补矿](docs/shepherd-v2/configuration.md#旧区块补矿)，不会自动重刷。
+默认配置包含 72 个物品 ID 和 8 种可自然生成的矿石。默认在 `world` 生成 7 种矿石，在 `world_nether` 生成硫磺。旧区块补矿开关默认关闭。已有地图可由管理员[预览并一键全图补矿](docs/shepherd-v2/configuration.md#旧区块补矿)，不会自动重刷。
 
 ## 管理员矿物背包
 
@@ -12,7 +12,7 @@ Shepherd 是 Folia 1.21.11 的矿物管理插件，依赖 Foundry。服主可在
 
 ## 配置与运维
 
-旧地图先备份，再用 `/shepherd retrogen preview all` 预览。`/shepherd retrogen apply all` 会分批加载所有已挂载且启用矿脉规则的世界中的旧区块并补矿。可将 `all` 换为世界名，使用 `/shepherd retrogen status` 查看进度或 `/shepherd retrogen cancel` 停止。不会自动识别领地，取消不会撤销已写入的矿。
+旧地图先备份，再用 `/shepherd retrogen preview all` 预览。`/shepherd retrogen apply all` 会分批加载所有已挂载且启用矿脉规则的世界中的旧区块并补矿。可将 `all` 换为世界名，也可追加 `--ore ll:hematite_ore` 只处理指定矿石。使用 `/shepherd retrogen status` 查看进度或 `/shepherd retrogen cancel` 停止。不会自动识别领地，取消不会撤销已写入的矿。
 
 从 v0.1 升级时，停服替换 Shepherd JAR 并重启。根指令由 `/ll` 改为 `/shepherd`，不保留旧别名。请同步修改命令方块、菜单和脚本中的指令，例如 `/shepherd give @s ll:lignite 1`。物品命名空间 `ll:` 和权限节点 `shepherd.*` 保持不变。
 

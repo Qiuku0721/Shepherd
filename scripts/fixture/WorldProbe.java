@@ -65,6 +65,27 @@ final class WorldProbe implements Listener {
             }).exceptionally(ex->{ex.printStackTrace();return null;});
             return true;
         }
+        if (action.equals("genpresets") || action.equals("gennetpresets")) {
+            boolean nether = action.equals("gennetpresets");
+            var ranges = nether ? Map.of("sulfur_ore", new int[]{16,112}) : Map.of(
+                    "malachite_ore", new int[]{-32,96}, "hematite_ore", new int[]{-48,80},
+                    "magnetite_ore", new int[]{-60,32}, "lignite_ore", new int[]{16,160},
+                    "bauxite_ore", new int[]{32,144}, "galena_ore", new int[]{-48,32},
+                    "scheelite_ore", new int[]{-60,0});
+            world.getChunkAtAsync(-910,-400,true).thenAccept(c -> {
+                for (var row : ranges.entrySet()) {
+                    var key = new NamespacedKey("ll",row.getKey());
+                    var result = index.query(c,key,world.getMinHeight(),world.getMaxHeight()-1);
+                    check(result.complete() && result.version()==1 && result.isolated()==0);
+                    for (var ore : result.ores())
+                        check(ore.identity().y()>=row.getValue()[0] && ore.identity().y()<=row.getValue()[1]);
+                }
+                var other = new NamespacedKey("ll",nether ? "hematite_ore" : "sulfur_ore");
+                check(!index.query(c,other,world.getMinHeight(),world.getMaxHeight()-1).complete());
+                plugin.getLogger().info("PRESETS OK "+action+" decisions="+ranges.size());
+            }).exceptionally(ex -> { ex.printStackTrace(); return null; });
+            return true;
+        }
         if(action.equals("genmulti")) {
             world.getChunkAtAsync(-800,-400,true).thenAccept(c -> {
                 var ids=new ArrayList<String>();

@@ -10,14 +10,24 @@ final class Veins {
     static int z(int p) { return p>>4&15; }
     static int y(int p) { return p>>8; }
 
-    static List<Integer> grow(Random rng, int min, int max, int size, IntPredicate eligible) {
+    static int sampleY(Random rng, int min, int max, Integer peak) {
+        if (peak == null || min == max) return rng.nextInt(min,max+1);
+        double width = (double) max - min + 1;
+        double mode = peak - min + 0.5;
+        double u = rng.nextDouble();
+        double position = u < mode / width ? Math.sqrt(u * width * mode)
+                : width - Math.sqrt((1 - u) * width * (width - mode));
+        return min + Math.min(max-min, (int) position);
+    }
+
+    static List<Integer> grow(Random rng, int min, int max, Integer peak, int size, IntPredicate eligible) {
         var result = new ArrayList<Integer>();
         var frontier = new ArrayList<Integer>();
         var seen = new HashSet<Integer>();
         for (int i=0; i<64 && result.size()<size; i++) {
             int p;
             if (result.isEmpty()) {
-                p = pos(rng.nextInt(16),rng.nextInt(min,max+1),rng.nextInt(16));
+                p = pos(rng.nextInt(16),sampleY(rng,min,max,peak),rng.nextInt(16));
                 if (!seen.add(p)) continue;
             } else {
                 if (frontier.isEmpty()) break;

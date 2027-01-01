@@ -6,6 +6,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
+import org.bukkit.NamespacedKey;
 import org.bukkit.command.CommandSender;
 
 /** One bounded, explicit maintenance job. Only the global scheduler advances the cursor. */
@@ -44,14 +45,26 @@ final class Retrogen {
             } else sender.sendMessage(job.status());
             return;
         }
-        if (args.length == 3 && (args[1].equals("preview") || args[1].equals("apply"))) {
-            WorldRetrogen.start(plugin, displays, sender, args[1].equals("apply"), args[2]);
+        if ((args.length == 3 || args.length == 5) && (args[1].equals("preview") || args[1].equals("apply"))) {
+            NamespacedKey filter = null;
+            if (args.length == 5) {
+                if (!args[3].equals("--ore") || !args[4].matches("ll:[a-z0-9_-]+")) {
+                    sender.sendMessage("Expected --ore ll:<registered ore block>");
+                    return;
+                }
+                filter = NamespacedKey.fromString(args[4]);
+                if (!plugin.catalog().rules().ores().containsKey(filter)) {
+                    sender.sendMessage("Unknown ore block: " + filter);
+                    return;
+                }
+            }
+            WorldRetrogen.start(plugin, displays, sender, args[1].equals("apply"), args[2], filter);
             return;
         }
         if (args.length != 6 || !(args[1].equals("preview") || args[1].equals("apply"))
                 || !args[3].matches("-?[0-9]{1,7}") || !args[4].matches("-?[0-9]{1,7}")
                 || !args[5].matches("[0-8]")) {
-            sender.sendMessage("/shepherd retrogen <preview|apply> <world|all> or /shepherd retrogen <status|cancel>");
+            sender.sendMessage("/shepherd retrogen <preview|apply> <world|all> [--ore ll:<ore>] or /shepherd retrogen <status|cancel>");
             sender.sendMessage("/shepherd retrogen <preview|apply> <world> <chunkX> <chunkZ> <radius 0..8>");
             return;
         }
@@ -67,10 +80,7 @@ final class Retrogen {
         }
         try {
             var job = new Retrogen(plugin, displays, sender, world, args[1].equals("apply"), x, z, radius);
-            if (job.snapshot.rules().ores().entrySet().stream().noneMatch(entry -> {
-                var rule = entry.getValue().generation().get(world.getName());
-                return rule != null && rule.enabled() && job.snapshot.items().get(entry.getKey()).spec.enabled();
-            })) {
+            if (!job.snapshot.rules().hasGeneration(job.snapshot,world.getName(),null)) {
                 sender.sendMessage("No enabled ore generation rules for " + world.getName() + "; check ores.<id>.worlds");
                 plugin.busy.set(false);
                 return;
@@ -124,7 +134,7 @@ final class Retrogen {
                         return;
                     }
                     var chunk = world.getChunkAt(x, z);
-                    var delta = plugin.ores().retrogen(chunk, snapshot, apply);
+                    var delta = plugin.ores().retrogen(chunk, snapshot, apply, null);
                     if (apply && delta.blocks() > 0) displays.scan(chunk);
                     result.complete(delta);
                 } catch (RuntimeException ex) {

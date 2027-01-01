@@ -72,6 +72,7 @@ items:
     name: "褐铁矿"
     model: ll:limonite
   jet:
+    premium-only: true
     carrier: minecraft:prismarine_crystals
     name: "黑玉"
     model: ll:jet
@@ -263,12 +264,191 @@ items:
     carrier: minecraft:prismarine_crystals
     name: "铁碎石"
     model: ll:iron_chip
+  hematite_ore:
+    carrier: minecraft:brown_mushroom_block
+    name: "赤铁矿石"
+    model: ll:hematite_ore
+    places: ll:hematite_ore
+  magnetite_ore:
+    carrier: minecraft:brown_mushroom_block
+    name: "磁铁矿石"
+    model: ll:magnetite_ore
+    places: ll:magnetite_ore
+  lignite_ore:
+    carrier: minecraft:brown_mushroom_block
+    name: "褐煤矿石"
+    model: ll:lignite_ore
+    places: ll:lignite_ore
+  sulfur_ore:
+    carrier: minecraft:brown_mushroom_block
+    name: "硫磺矿石"
+    model: ll:sulfur_ore
+    places: ll:sulfur_ore
+  bauxite_ore:
+    carrier: minecraft:brown_mushroom_block
+    name: "铝土矿石"
+    model: ll:bauxite_ore
+    places: ll:bauxite_ore
+  galena_ore:
+    carrier: minecraft:brown_mushroom_block
+    name: "方铅矿石"
+    model: ll:galena_ore
+    places: ll:galena_ore
+  scheelite_ore:
+    carrier: minecraft:brown_mushroom_block
+    name: "白钨矿石"
+    model: ll:scheelite_ore
+    places: ll:scheelite_ore
 ores:
   malachite_ore:
     placement-item: ll:malachite_ore
+    natural-generation: true
+    retrogen-enabled: false
+    worlds:
+      world:
+        enabled: true
+        y: [-32, 96]
+        peak-y: 32
+        chance: 0.35
+        veins: [1, 3]
+        size: [4, 9]
+        replace: [minecraft:stone, minecraft:deepslate]
     mining:
       hardness: 3.0
       silk-touch: true
       xp: [0, 2]
       drops:
         - {item: "ll:malachite", chance: 1.0, count: 1}
+  hematite_ore:
+    placement-item: ll:hematite_ore
+    natural-generation: true
+    retrogen-enabled: false
+    worlds:
+      world:
+        enabled: true
+        y: [-48, 80]
+        peak-y: 16
+        chance: 0.4
+        veins: [1, 3]
+        size: [5, 10]
+        replace: [minecraft:stone, minecraft:deepslate]
+    mining:
+      hardness: 3.0
+      silk-touch: true
+      xp: [0, 2]
+      drops:
+        - {item: "ll:hematite", chance: 1.0, count: 1}
+  magnetite_ore:
+    placement-item: ll:magnetite_ore
+    natural-generation: true
+    retrogen-enabled: false
+    worlds:
+      world:
+        enabled: true
+        y: [-60, 32]
+        peak-y: -24
+        chance: 0.25
+        veins: [1, 2]
+        size: [4, 8]
+        replace: [minecraft:stone, minecraft:deepslate]
+    mining:
+      hardness: 3.0
+      silk-touch: true
+      xp: [0, 2]
+      drops:
+        - {item: "ll:magnetite", chance: 1.0, count: 1}
+  lignite_ore:
+    placement-item: ll:lignite_ore
+    natural-generation: true
+    retrogen-enabled: false
+    worlds:
+      world:
+        enabled: true
+        y: [16, 160]
+        peak-y: 72
+        chance: 0.45
+        veins: [1, 3]
+        size: [6, 12]
+        replace: [minecraft:stone, minecraft:deepslate]
+    mining:
+      hardness: 3.0
+      silk-touch: true
+      xp: [0, 2]
+      drops:
+        - {item: "ll:lignite", chance: 1.0, count: 1}
+  sulfur_ore:
+    placement-item: ll:sulfur_ore
+    natural-generation: true
+    retrogen-enabled: false
+    worlds:
+      world_nether:
+        enabled: true
+        y: [16, 112]
+        peak-y: 48
+        chance: 0.45
+        veins: [1, 4]
+        size: [4, 10]
+        replace: [minecraft:netherrack, minecraft:basalt, minecraft:blackstone]
+    mining:
+      hardness: 3.0
+      silk-touch: true
+      xp: [0, 2]
+      drops:
+        - {item: "ll:sulfur", chance: 1.0, count: 1}
+  bauxite_ore:
+    placement-item: ll:bauxite_ore
+    natural-generation: true
+    retrogen-enabled: false
+    worlds:
+      world:
+        enabled: true
+        y: [32, 144]
+        peak-y: 80
+        chance: 0.3
+        veins: [1, 3]
+        size: [4, 8]
+        replace: [minecraft:stone, minecraft:deepslate]
+    mining:
+      hardness: 3.0
+      silk-touch: true
+      xp: [0, 2]
+      drops:
+        - {item: "ll:bauxite", chance: 1.0, count: 1}
+  galena_ore:
+    placement-item: ll:galena_ore
+    natural-generation: true
+    retrogen-enabled: false
+    worlds:
+      world:
+        enabled: true
+        y: [-48, 32]
+        peak-y: -16
+        chance: 0.18
+        veins: [1, 2]
+        size: [3, 6]
+        replace: [minecraft:stone, minecraft:deepslate]
+    mining:
+      hardness: 3.0
+      silk-touch: true
+      xp: [0, 2]
+      drops:
+        - {item: "ll:galena", chance: 1.0, count: 1}
+  scheelite_ore:
+    placement-item: ll:scheelite_ore
+    natural-generation: true
+    retrogen-enabled: false
+    worlds:
+      world:
+        enabled: true
+        y: [-60, 0]
+        peak-y: -40
+        chance: 0.08
+        veins: [1, 2]
+        size: [2, 5]
+        replace: [minecraft:stone, minecraft:deepslate]
+    mining:
+      hardness: 3.0
+      silk-touch: true
+      xp: [0, 2]
+      drops:
+        - {item: "ll:scheelite", chance: 1.0, count: 1}
