@@ -2,18 +2,18 @@
 
 适用 Folia 1.21.11 的 Shepherd 多矿版，配置格式为 `schema: 2`。以下路径以服务器的 `plugins/Shepherd/` 为起点。文中的琥珀和概率供试配使用。
 
-[带注释的 YAML 模板](examples/config-template.yml) · [65 项默认配置](../../src/main/resources/config.yml) · [资源包配置](../../src/main/resources/pack.yml) · [给 AI 的任务单](#给-ai-的任务单)
+[带注释的 YAML 模板](examples/config-template.yml) · [72 项默认配置](../../src/main/resources/config.yml) · [资源包配置](../../src/main/resources/pack.yml) · [给 AI 的任务单](#给-ai-的任务单)
 
 ## 第一次改配置
 
-**已有服务器请在原文件上合并。** 模板只有琥珀碎片和琥珀矿石两个物品。整份覆盖现有 `config.yml` 会让模板遗漏的旧 ID 在发布时停用。默认 65 项配置完整合并示例后应有 67 项。
+**已有服务器请在原文件上合并。** 模板只有琥珀碎片和琥珀矿石两个物品。整份覆盖现有 `config.yml` 会让模板遗漏的旧 ID 在发布时停用。默认 65 项配置完整合并示例后应有 74 项。
 
 | 我想做什么 | 复制或修改的位置 | 结果 |
 | --- | --- | --- |
 | 改硫磺的名称或说明 | 找到 `items.sulfur`，只改 `name` 或 `lore` | 原 ID 保留 |
 | 新增一个背包物品 | 将模板的 `amber_shard` 子项放入现有 `items` | 可发放，暂用硫磺图标 |
 | 增加可放置的矿石 | 再合并 `items.amber_ore` 和 `ores.amber_ore` | 可以放置、开采和精准采集 |
-| 让矿石自然生成 | 核对 `worlds` 下的世界名和高度，把对应世界的 `enabled` 改为 `true` | 仅新区块尝试生成 |
+| 让矿石自然生成 | 核对 `worlds` 下的世界名和高度，开启矿石的 `natural-generation` 和对应世界的 `enabled` | 仅新区块尝试生成 |
 | 让天然煤矿额外掉落碎片 | 将模板的 `bonus-drops` 列表项追加一次 | 普通煤矿基础概率 5%，深层煤矿 8% |
 | 换一张独立贴图 | 放入 `pack/amber_shard.png`，将碎片模型改成 `ll:amber_shard` | 发布新包后显示独立图标 |
 
@@ -55,12 +55,17 @@ bonus-drops:
 
 ### 新区块生成
 
-在 `ores.<id>.worlds.<实际世界名>` 下配置。可为同一种矿写多个世界。省略整个 `worlds` 即可只做可放置矿石。完整规则即使暂时关闭，也应填齐参数。
+在 `ores.<id>.worlds.<实际世界名>` 下配置。每种矿石在 `ores.<id>` 用 `natural-generation` 控制新区块、用 `retrogen-enabled` 控制旧区块补矿。两个布尔值可独立启用，并且都需要目标世界的 `enabled: true` 和已启用的矿石物品。
+
+两个开关都缺失时沿用旧配置行为：已有启用的世界规则同时允许新区块生成和补矿。只显式填写其中一个时，另一个默认为关闭。旧的仅高度配置保持关闭。升级现有服务器时从默认 YAML 合并需要的 `items` 和 `ores` 条目，保留原来的矿种 ID 与世界规则。黑玉条目应合并 `premium-only: true`。此字段阻止该物品作为可放置矿石或配置成开采掉落与伴生奖励。收费发放由现有发放渠道负责，管理员发放权限仍适用。
+
+可为同一种矿写多个世界。省略整个 `worlds` 即可只做可放置矿石。完整规则即使暂时关闭，也应填齐参数。
 
 | 字段 | 取值与含义 |
 | --- | --- |
 | `enabled` | 布尔值。矿石物品和该世界均启用时才生成 |
 | `y` | 两个整数的闭区间，如 `[-32, 48]`。范围 −2032 至 2031，且在实际世界高度内。只写高度的旧配置按关闭处理 |
+| `peak-y` | 可选富集高度，必须在 `y` 范围内。填写时按三角分布选择矿脉起点，省略时均匀取样。矿脉扩展也受 `y` 限制 |
 | `chance` | 0–1，每个新区块对该矿种判定一次。0.15 表示 15% |
 | `veins` / `size` | 每区块矿脉数 1–256，每条矿脉大小 1–64。可写整数或 `[最小值, 最大值]`。可替换位置不足时实际数量会减少 |
 | `replace` | 非空原版方块 ID 列表，带 `minecraft:` 前缀。可用 stone、deepslate、granite、andesite、diorite、tuff、netherrack、basalt、blackstone、end_stone |
@@ -72,18 +77,20 @@ bonus-drops:
 
 ### 旧区块补矿
 
-只在管理员明确执行时补矿。先按[备份流程](operations.md#同一停服点备份)备份，在副本上试跑。默认配置没有 `worlds`，请先按上节为目标世界启用矿脉，再 `/shepherd check`、`/shepherd reload`。权限 `shepherd.retrogen`，默认 OP。
+只在管理员明确执行时补矿。先按[备份流程](operations.md#同一停服点备份)备份，在副本上试跑。默认矿种的补矿开关为关闭。请在目标矿石下启用 `retrogen-enabled`，核对目标世界的 `enabled`，再 `/shepherd check`、`/shepherd reload`。权限 `shepherd.retrogen`，默认 OP。
 
 #### 一键全图（含未加载区块）
 
 ```text
 /shepherd retrogen preview all
 /shepherd retrogen apply all
+/shepherd retrogen preview all --ore ll:hematite_ore
+/shepherd retrogen apply world --ore ll:hematite_ore
 /shepherd retrogen status
 /shepherd retrogen cancel
 ```
 
-`apply all` 一条命令即可处理当前服务器上已加载、且有启用矿脉规则的所有世界。只补一个世界时将 `all` 换成实际世界名，例如 `/shepherd retrogen apply world`。`all` 是保留字。无需提供坐标、跑图或维持区块加载。没有挂载到服务器的世界目录不会处理。建议先预览并核对范围；全图执行没有领地排除，含玩家建筑的世界应优先用下方局部模式。
+`apply all` 一条命令即可处理当前服务器上已加载、且有启用矿脉规则的所有世界。只补一个世界时将 `all` 换成实际世界名，例如 `/shepherd retrogen apply world`。`all` 是保留字。`--ore` 使用可放置矿石 ID，预览和执行只判定所选矿种。无需提供坐标、跑图或维持区块加载。没有挂载到服务器的世界目录不会处理。建议先预览并核对范围；全图执行没有领地排除，含玩家建筑的世界应优先用下方局部模式。
 
 1. 后台只读标准 Anvil `region/r.*.*.mca` 文件的前 4 KiB 位置表，并合并插件已跟踪的加载区块，按区域位图去重。索引阶段不解析区块正文，也不直接写存档。扫描不是原子快照，建议在维护窗口、保存世界后运行。非标准存储格式不支持。
 2. 按区域集中请求，异步加载时禁用新区块生成。每全局 tick 最多发 16 个请求，在途窗口从 8 起步，在 2–32 间调节；全局 tick 延迟或请求积压时减半。实际方块检查和修改只在所属区域线程执行，不强制常驻。任务期间不能重载。

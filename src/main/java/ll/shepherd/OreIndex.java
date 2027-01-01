@@ -83,12 +83,12 @@ public final class OreIndex implements Listener {
         var name=worlds.get(world.getUID());
         if (name==null) return;
         var snapshot=catalog.get();
-        generate(c,l,name,snapshot,false,true);
+        generate(c,l,name,snapshot,false,true,null);
     }
 
     record Result(int decisions,int blocks) {}
 
-    Result retrogen(Chunk c, Catalog snapshot, boolean apply) {
+    Result retrogen(Chunk c, Catalog snapshot, boolean apply, NamespacedKey filter) {
         var world=c.getWorld();
         requireLoaded(world,c.getX(),c.getZ());
         var name=worlds.get(world.getUID());
@@ -96,16 +96,17 @@ public final class OreIndex implements Listener {
         if (name==null || snapshot!=catalog.get() || l.corrupt || l.phase==Phase.PLANNED
                 || !l.removing.isEmpty() || l.entries.values().stream().anyMatch(Entry::isolated))
             throw new IllegalStateException("Unavailable or unsafe chunk "+key(c));
-        return generate(c,l,name,snapshot,true,apply);
+        return generate(c,l,name,snapshot,true,apply,filter);
     }
 
-    private Result generate(Chunk c,OreLedger l,String name,Catalog snapshot,boolean retrofit,boolean apply) {
+    private Result generate(Chunk c,OreLedger l,String name,Catalog snapshot,boolean retrofit,boolean apply, NamespacedKey filter) {
         // Plan separately: a preview must not update the live ledger or consume a decision.
         var additions=new OreLedger();
         var plan=new LinkedHashMap<Integer,Material>();
         snapshot.rules().ores().forEach((id,ore) -> {
             var g=ore.generation().get(name);
-            if (g!=null && g.enabled() && snapshot.items().get(id).spec.enabled() && !l.versions.containsKey(id))
+            if ((filter == null || filter.equals(id)) && ore.allows(name,retrofit)
+                    && snapshot.items().get(id).spec.enabled() && !l.versions.containsKey(id))
                 planVeins(c,l,id,g,plan,additions,retrofit);
         });
         int count=additions.versions.size();
@@ -158,7 +159,7 @@ public final class OreIndex implements Listener {
             int veins=rng.nextInt(g.veins().min(),g.veins().max()+1);
             for (int i=0;i<veins;i++) {
                 int size=rng.nextInt(g.size().min(),g.size().max()+1);
-                Veins.grow(rng,g.y().min(),g.y().max(),size,p -> {
+                Veins.grow(rng,g.y().min(),g.y().max(),g.peakY(),size,p -> {
                     if (plan.containsKey(p) || l.entries.containsKey(p)) return false;
                     var b=block(c,p);
                     var type=b.getType();

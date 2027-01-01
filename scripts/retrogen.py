@@ -38,10 +38,11 @@ def test(action,count=1):
     print(v,line,flush=True)
     return tuple(map(int,re.search(r'complete=(\d+) blocks=(\d+) repairs=(\d+) hash=(-?\d+) absent=(\d+)',line).groups()))
 sweep=sys.argv[3:]==['sweep']
-def full(mode,scope):
+presets=sys.argv[3:]==['presets']
+def full(mode,scope,ore=None):
     pos=len(text())
-    send(f'shepherd retrogen {mode} {scope}')
-    token=f'Retrogen {mode} scope={scope} '
+    send(f'shepherd retrogen {mode} {scope}' + (f' --ore {ore}' if ore else ''))
+    token=f'Retrogen {mode} scope={scope} ' + (f'ore={ore} ' if ore else '')
     for _ in range(1800):
         line=next((s for s in text()[pos:].splitlines() if token in s and 'Progress:' not in s),None)
         if line: break
@@ -53,9 +54,10 @@ def full(mode,scope):
     assert stats['failed']==stats['remaining']==stats['active']==0 and 'cancelled' not in line
     assert stats['checked']>0 and stats['checked']+stats['missing']==stats['candidates']
     return stats
-for phase in (['prepare','sweep','verify'] if sweep else ['first','restart']):
+phases=['prepare','sweep','verify'] if sweep else ['presets'] if presets else ['first','restart']
+for phase in phases:
     old=set(base.glob('run-*.log'))
-    server=sp.Popen([sys.executable,root/'scripts/ore_probe.py',base,str(v)],cwd=root)
+    server=sp.Popen([sys.executable,root/'scripts/ore_probe.py',base,str(v),*([] if presets else ['retrogen'])],cwd=root)
     try:
         for _ in range(600):
             log=next(iter(set(base.glob('run-*.log'))-old),None)
@@ -65,11 +67,26 @@ for phase in (['prepare','sweep','verify'] if sweep else ['first','restart']):
         wait('Done (',timeout=90)
         wait('Shepherd ready')
         time.sleep(1)
-        if phase=='prepare':
+        if phase=='presets':
+            cmd('genpresets','PRESETS OK genpresets decisions=7')
+            cmd('gennetpresets','PRESETS OK gennetpresets decisions=1')
+            cmd('shepherd retrogen preview all --ore ll:hematite_ore','No enabled ore generation rules')
+        elif phase=='prepare':
+            cmd('shepherd pack generate','Pack generated')
             assert test('genold')[:3]==(0,0,0)
             assert test('genbulk',144)[:3]==(0,0,0)
             assert test('gennet')[:3]==(0,0,0)
-            change(sample.replace('    mining:', '''      world_nether:
+            defaults=(root/'src/main/resources/config.yml').read_text(encoding='utf8')
+            change(defaults.replace('peak-y: 32','peak-y: 999',1),'peak-y = 999','shepherd check')
+            change(defaults+'bonus-drops: [{item: "ll:jet", sources: {minecraft:coal_ore: {chance: 1, count: 1}}}]\n',
+                   'eligible for drops','shepherd check')
+            ore_item=defaults.split('  hematite_ore:\n',1)[1].split('  magnetite_ore:',1)[0]
+            raw_item=defaults.split('  hematite:\n',1)[1].split('  bismuthinite:',1)[0]
+            second=sample.split('ores:\n',1)[1].replace('malachite','hematite')
+            second=second.replace('    worlds:', '    natural-generation: false\n    retrogen-enabled: true\n    worlds:')
+            second=second.replace('        chance:', '        peak-y: -30\n        chance:')
+            change(sample.replace('limits:\n','  hematite:\n'+raw_item+'  hematite_ore:\n'+ore_item+'\nlimits:\n')
+                   .replace('    mining:', '''      world_nether:
         enabled: true
         y: [30, 30]
         version: 3
@@ -77,14 +94,17 @@ for phase in (['prepare','sweep','verify'] if sweep else ['first','restart']):
         veins: 3
         size: 6
         replace: [minecraft:netherrack, minecraft:basalt, minecraft:blackstone]
-    mining:'''),'Published')
+    mining:''')+second,'Published')
         elif phase=='sweep':
             cmd('shepherd retrogen preview all','Retrogen indexing all')
             cmd('shepherd retrogen status','Retrogen ')
             cmd('shepherd retrogen cancel','cancelled')
-            before=full('preview','all')
+            cmd('shepherd retrogen preview all --ore ll:jet','Unknown ore block')
+            hematite=full('preview','world','ll:hematite_ore')
+            assert hematite['decisions']>0 and hematite['blocks']>0
+            before=full('preview','all','ll:malachite_ore')
             assert before['blocks']>0
-            after=full('apply','all')
+            after=full('apply','all','ll:malachite_ore')
             assert after['blocks']==before['blocks'] and after['decisions']==before['decisions']
             bulk=test('genbulk',144)
             assert bulk[0]==144 and bulk[1]>0 and bulk[2]==0
@@ -92,7 +112,8 @@ for phase in (['prepare','sweep','verify'] if sweep else ['first','restart']):
             original=test('genold')
             assert original[0]==1 and original[1]>0 and original[2]==0
         elif phase=='verify':
-            assert full('apply','world')['decisions']==0
+            assert full('apply','world','ll:malachite_ore')['decisions']==0
+            assert full('apply','world','ll:hematite_ore')['decisions']==hematite['decisions']
             assert test('genbulk',144)==bulk
             assert test('genold')==original
         else:
