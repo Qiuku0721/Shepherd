@@ -102,6 +102,16 @@ public final class OreProbe extends JavaPlugin implements Listener {
     @Override public boolean onCommand(CommandSender sender,Command command,String label,String[] args) {
         if (!(sender instanceof ConsoleCommandSender) || args.length!=1) return true;
         if(generation.handle(args[0]) || stress.handle(args[0]) || compat.handle(args[0])) return true;
+        if (args[0].equals("tabon")) {
+            var player = getServer().getPlayerExact("ProbeBot");
+            if (player != null) player.getScheduler().run(this, task -> {
+                var permissions = player.addAttachment(this);
+                for (String key : java.util.List.of("menu","give","check","reload","retrogen","pack.admin"))
+                    permissions.setPermission("shepherd." + key, true);
+                log("tab permissions ready");
+            }, null);
+            return true;
+        }
         if (args[0].startsWith("menu")) {
             var player = getServer().getPlayerExact("ProbeBot");
             if (player != null) player.getScheduler().run(this, task -> {
