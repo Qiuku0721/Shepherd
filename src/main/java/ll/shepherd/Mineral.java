@@ -2,6 +2,8 @@ package ll.shepherd;
 
 import cn.epicmc.foundry.api.item.AbstractItem;
 import java.util.List;
+import java.util.Set;
+import io.papermc.paper.datacomponent.DataComponentTypes;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.NamespacedKey;
@@ -15,12 +17,26 @@ final class Mineral extends AbstractItem {
     private final Component title;
     private final List<Component> description;
 
-    Mineral(NamespacedKey id, Catalog.Spec spec) {
+    private final ItemStack sample;
+    private final MineralContent content;
+
+    Mineral(NamespacedKey id, Catalog.Spec spec, MineralContent content) {
         super(id, spec.carrier(), spec.name(), spec.lore().toArray(String[]::new), spec.stack());
         this.spec = spec;
         var mini = MiniMessage.miniMessage();
         title = mini.deserialize(spec.name());
         description = spec.lore().stream().map(line -> mini.deserialize(line)).toList();
+        this.content = content;
+        sample = content.samples().get(id);
+        if (sample != null) {
+            var meta = sample.getItemMeta();
+            if (!matches(sample) || sample.getMaxStackSize() != spec.stack()
+                    || !spec.model().equals(meta.getItemModel()) || !title.equals(meta.itemName())
+                    || !description.equals(meta.hasLore() ? meta.lore() : List.of()))
+                throw new IllegalArgumentException("CE sample disagrees with catalog: " + id);
+        } else if (!content.samples().isEmpty() && spec.enabled()) {
+            throw new IllegalArgumentException("Missing CE sample for enabled mineral " + id);
+        }
     }
 
     List<Component> description() { return description; }
@@ -56,6 +72,14 @@ final class Mineral extends AbstractItem {
     @Override
     public ItemStack createItemStack(int amount) {
         if (!spec.enabled()) throw new IllegalStateException("Disabled " + getId());
+        if (sample != null) {
+            if (amount <= 0) throw new IllegalArgumentException("Invalid amount");
+            return sample.asQuantity(amount);
+        }
+        return legacy(amount);
+    }
+
+    private ItemStack legacy(int amount) {
         var stack = super.createItemStack(amount);
         stack.editMeta(meta -> {
             meta.displayName(null);
@@ -63,6 +87,12 @@ final class Mineral extends AbstractItem {
             meta.getPersistentDataContainer().set(SCHEMA, PersistentDataType.INTEGER, 2);
         });
         return stack;
+    }
+
+    boolean permits(NamespacedKey recipe, ItemStack input) {
+        return sample != null && spec.enabled() && !spec.premiumOnly()
+                && content.recipes().getOrDefault(recipe.toString(), Set.of()).contains(getId().toString())
+                && sample.isSimilar(input) && input.getAmount() <= spec.stack();
     }
 
     @Override
@@ -77,6 +107,12 @@ final class Mineral extends AbstractItem {
     ItemStack refreshed(ItemStack stack) {
         if (!matches(stack) || stack.getAmount() > spec.stack()) return stack;
         var meta = stack.getItemMeta();
+        if (sample != null && spec.enabled() && !sample.isSimilar(stack)
+                && stack.matchesWithoutData(legacy(1), Set.of(DataComponentTypes.CUSTOM_NAME), true)) {
+            var upgraded = sample.asQuantity(stack.getAmount());
+            if (meta.hasDisplayName()) upgraded.editMeta(m -> m.displayName(meta.displayName()));
+            return upgraded;
+        }
         if (title.equals(meta.itemName()) && spec.model().equals(meta.getItemModel())
                 && stack.getMaxStackSize() == spec.stack()
                 && (description.isEmpty() ? !meta.hasLore() : description.equals(meta.lore()))) return stack;

@@ -4,16 +4,28 @@ import io.papermc.paper.event.player.PlayerPurchaseEvent;
 import org.bukkit.event.block.CrafterCraftEvent;
 import org.bukkit.block.Crafter;
 import org.bukkit.inventory.MerchantInventory;
-import java.util.Arrays;
 import java.util.function.Supplier;
 import org.bukkit.event.*;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.inventory.*;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.Keyed;
+import org.bukkit.inventory.Recipe;
 
 record MineralGuard(Supplier<Catalog> catalog) implements Listener {
     private static boolean protectedItem(ItemStack stack) {
         return Mineral.taggedId(stack) != null;
+    }
+
+    private boolean blocked(Recipe recipe, ItemStack[] inputs) {
+        var current = catalog.get();
+        for (var stack : inputs) {
+            if (!protectedItem(stack)) continue;
+            var item = Mineral.resolve(current, stack);
+            if (!(recipe instanceof Keyed keyed) || item == null || !item.permits(keyed.getKey(), stack))
+                return true;
+        }
+        return false;
     }
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
@@ -27,20 +39,20 @@ record MineralGuard(Supplier<Catalog> catalog) implements Listener {
 
     @EventHandler(priority=EventPriority.HIGHEST)
     public void prepare(PrepareItemCraftEvent event) {
-        if (Arrays.stream(event.getInventory().getMatrix()).anyMatch(MineralGuard::protectedItem))
+        if (blocked(event.getRecipe(), event.getInventory().getMatrix()))
             event.getInventory().setResult(null);
     }
 
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled = true)
     public void craft(CraftItemEvent event) {
-        if (Arrays.stream(event.getInventory().getMatrix()).anyMatch(MineralGuard::protectedItem))
+        if (blocked(event.getRecipe(), event.getInventory().getMatrix()))
             event.setCancelled(true);
     }
 
     @EventHandler(priority=EventPriority.HIGHEST, ignoreCancelled = true)
     public void automate(CrafterCraftEvent event) {
         if (event.getBlock().getState() instanceof Crafter crafter
-                && Arrays.stream(crafter.getInventory().getContents()).anyMatch(MineralGuard::protectedItem))
+                && blocked(event.getRecipe(), crafter.getInventory().getContents()))
             event.setCancelled(true);
     }
 

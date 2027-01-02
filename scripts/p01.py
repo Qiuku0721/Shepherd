@@ -12,7 +12,7 @@ root = Path(__file__).resolve().parents[1]
 template, java21, java25, output = map(Path, sys.argv[1:])
 output.mkdir(parents=True, exist_ok=False)
 foundry = root / '.p01/identity/build/libs/Foundry-0.0.1.4-SNAPSHOT.jar'
-shepherd = root / 'build/libs/Shepherd-0.1.0.jar'
+shepherd = root / 'build/libs/Shepherd-0.2.0.jar'
 for jar in (foundry, shepherd, template / 'server.jar'):
     print(jar.name, hashlib.sha256(jar.read_bytes()).hexdigest(), flush=True)
 

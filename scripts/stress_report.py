@@ -17,7 +17,7 @@ with (out/'P02-stress.csv').open('w',encoding='utf8',newline='') as stream, (out
         race=Path('.p01')/(race_prefix+str(v))
         wall=Path('.p01')/(wall_prefix+str(v))
         for base in (race,wall):
-            assert sha(base/'plugins/Shepherd.jar')==sha(Path('build/libs/Shepherd-0.1.0.jar'))
+            assert sha(base/'plugins/Shepherd.jar')==sha(Path('build/libs/Shepherd-0.2.0.jar'))
             assert sha(base/'plugins/Foundry.jar')==sha(Path('.p01/identity/build/libs/Foundry-0.0.1.4-SNAPSHOT.jar'))
             assert sha(base/'plugins/Shepherd/config.yml')==sha(Path('src/main/resources/config.yml'))
             log=(base/'logs/latest.log').read_text(encoding='utf8')

@@ -2,6 +2,8 @@
 
 Shepherd 是 Folia 1.21.11 的矿物管理插件，依赖 Foundry。服主可在 YAML 中定义物品、矿石、矿脉、开采掉落和原版矿伴生奖励，并生成和推送资源包。
 
+从 0.2.0 起，使用 [CraftEngine 迁移模式](docs/shepherd-v2/craftengine-p4.md) 时，由 LL-Content 的 shepherd 模块定义物品，CraftEngine 注册物品和工作台配方。Shepherd 管理矿物玩法、开关、世界方块与旧库存兼容。未安装该模块时保留独立运行模式。
+
 默认配置包含 72 个物品 ID 和 8 种可自然生成的矿石。默认在 `world` 生成 7 种矿石，在 `world_nether` 生成硫磺。旧区块补矿开关默认关闭。已有地图可由管理员[预览并一键全图补矿](docs/shepherd-v2/configuration.md#旧区块补矿)，不会自动重刷。
 
 ## 指令补全
@@ -41,7 +43,7 @@ git -C .p01/identity checkout --detach cfdce61a6a5b82f70e63d8c480c5f3fb734b7975
 ./gradlew.bat build
 ```
 
-已有 Foundry API JAR 时，可直接执行 `./gradlew.bat build "-PfoundryApiJar=完整路径"`。Shepherd 构建产物位于 `build/libs/`。运行时需要完整 Foundry 插件和 Shepherd 插件。集成测试脚本依赖本地隔离服和测试客户端，常规 Gradle 构建不含实服验收。
+构建前先在相邻 LL-ItemAPI 仓库构建 0.1.0 普通库。可用 `./gradlew.bat build "-PfoundryApiJar=完整路径" "-PitemApiJar=完整路径"` 覆盖两项依赖路径。Shepherd 构建产物位于 `build/libs/`，已内嵌 LL-ItemAPI。不要安装测试探针。运行时需要完整 Foundry 插件和 Shepherd 插件。集成测试脚本依赖本地隔离服和测试客户端，常规 Gradle 构建不含实服验收。
 
 ## 协作
 

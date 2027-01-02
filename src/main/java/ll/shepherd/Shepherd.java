@@ -39,11 +39,14 @@ public final class Shepherd extends JavaPlugin implements Listener {
     Catalog catalog() { return live; }
     public OreIndex ores() { return index; }
     private Path source, confirmed, pending;
+    private MineralContent content;
 
     @Override
     public void onEnable() {
         try {
             verifyFoundry();
+            content = MineralContent.load(getServer().getPluginManager().getPlugin("CraftEngine"));
+            getLogger().info("CraftEngine mineral samples: " + content.samples().size());
             // Resolve the identity API before publishing any definitions on older SNAPSHOTs.
             index = new OreIndex(this, () -> stopped ? Catalog.EMPTY : live, FoundryAPI::getLoadedBlocks);
             displays = new OreDisplays(this, () -> live);
@@ -70,7 +73,7 @@ public final class Shepherd extends JavaPlugin implements Listener {
             }
             stopped = false;
             if (Files.exists(confirmed)) {
-                var restored = Catalog.parse(read(confirmed), Catalog.EMPTY);
+                var restored = Catalog.parse(read(confirmed), Catalog.EMPTY, content);
                 restored.rules().validate(bounds);
                 publish(restored, Catalog.EMPTY, null);
                 live = restored;
@@ -157,14 +160,14 @@ public final class Shepherd extends JavaPlugin implements Listener {
         var before = live;
         var revision = Revision.current();
         var text = read(source);
-        var next = Catalog.parse(text, before);
+        var next = Catalog.parse(text, before, content);
         next.rules().validate(bounds);
         new PackAssets(source.resolveSibling("pack")).validate(next);
         verifyOwner(before);
         String saved = next.snapshot();
         if (saved.getBytes(StandardCharsets.UTF_8).length > 512 * 1024)
             throw new IOException("Snapshot exceeds 512 KiB");
-        var restored = Catalog.parse(saved, Catalog.EMPTY);
+        var restored = Catalog.parse(saved, Catalog.EMPTY, content);
         if (!next.rules().equals(restored.rules()) || !restored.items().keySet().equals(next.items().keySet())
                 || next.items().entrySet().stream().anyMatch(e -> !e.getValue().spec.equals(restored.items().get(e.getKey()).spec))) {
             throw new IOException("Snapshot did not round-trip");
@@ -317,7 +320,8 @@ public final class Shepherd extends JavaPlugin implements Listener {
     static boolean deliver(Player player, Mineral mineral, int count) {
         var inventory = player.getInventory();
         var slots = inventory.getStorageContents();
-        var sample = mineral.createItemStack(1);
+        var sample = Catalog.SERVICE.create(mineral.getId(), 1).orElse(null);
+        if (sample == null) return false;
         int limit = Math.min(inventory.getMaxStackSize(), sample.getMaxStackSize());
         // Work on clones. A failed simulation must not touch any live slot.
         for (boolean empty : List.of(false, true)) {

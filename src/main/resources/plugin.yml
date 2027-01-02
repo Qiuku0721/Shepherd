@@ -4,6 +4,7 @@ main: ll.shepherd.Shepherd
 api-version: '1.21.11'
 folia-supported: true
 depend: [Foundry]
+softdepend: [CraftEngine]
 description: 'Shepherd minerals for Foundry ${foundryVersion}'
 commands:
   shepherd:

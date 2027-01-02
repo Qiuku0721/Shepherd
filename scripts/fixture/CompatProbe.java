@@ -88,19 +88,25 @@ final class CompatProbe implements Listener {
         if(custom) grid[4]=item("malachite").createItemStack(1);
         return grid;
     }
+    private boolean customCraftEvent;
     private void machines(Player p) {
+        customCraftEvent = guardedAuto = normalAuto = guardedFuel = guardedSmelt = normalSmelt = false;
         var w=p.getWorld();
         for(int x:new int[]{101,107}){
             boolean custom=x==101;
+            w.getBlockAt(x,201,102).setType(Material.AIR);
             var c=w.getBlockAt(x,200,102);
+            c.setType(Material.AIR);
             c.setType(Material.CRAFTER);
             ((Crafter)c.getState()).getInventory().setContents(recipe(custom));
             var f=w.getBlockAt(x,200,106);
+            f.setType(Material.AIR);
             f.setType(Material.FURNACE);
             var inv=((Furnace)f.getState()).getInventory();
             inv.setSmelting(new ItemStack(Material.COBBLESTONE));
             inv.setFuel(custom?tagged(Material.CHARCOAL):new ItemStack(Material.CHARCOAL));
             var second=w.getBlockAt(x,200,108);
+            second.setType(Material.AIR);
             second.setType(Material.FURNACE);
             var smelting=((Furnace)second.getState()).getInventory();
             smelting.setSmelting(custom?tagged(Material.RAW_COPPER):new ItemStack(Material.RAW_COPPER));
@@ -108,11 +114,17 @@ final class CompatProbe implements Listener {
             w.getBlockAt(x,201,102).setType(Material.REDSTONE_BLOCK);
         }
         p.getScheduler().runDelayed(plugin,t->{
-            require(guardedAuto && normalAuto && guardedFuel,"machine events "+guardedAuto+" "+normalAuto+" "+guardedFuel);
+            // CE may reject a vanilla match before Bukkit fires CrafterCraftEvent.
+            boolean rejectedEarly = !customCraftEvent && Bukkit.getPluginManager().isPluginEnabled("CraftEngine");
+            require((guardedAuto || rejectedEarly) && normalAuto && guardedFuel,
+                    "machine events "+guardedAuto+" "+normalAuto+" "+guardedFuel);
             for(int x:new int[]{101,107}) {
                 boolean custom=x==101;
                 var matrix=((Crafter)w.getBlockAt(x,200,102).getState()).getInventory();
                 require((matrix.getItem(4)!=null)==custom,"crafter consumed "+x);
+                if (custom) require(java.util.Arrays.equals(matrix.getContents(), recipe(true)),
+                        "protected crafter inputs changed");
+                else require(matrix.isEmpty(), "vanilla crafter inputs remain");
                 var inv=((Furnace)w.getBlockAt(x,200,106).getState()).getInventory();
                 require((inv.getFuel()!=null)==custom,"fuel consumed "+x);
             }
@@ -121,11 +133,14 @@ final class CompatProbe implements Listener {
             var ordinary=((Furnace)w.getBlockAt(107,200,108).getState()).getInventory();
             require(protectedInput.getSmelting()!=null && protectedInput.getResult()==null,"protected smelt result");
             require(ordinary.getSmelting()==null && ordinary.getResult().getType()==Material.COPPER_INGOT,"ordinary smelt result");
-            log("machines OK crafter, fuel and completed smelting with vanilla controls");
+            log("machines OK crafter, fuel and completed smelting with vanilla controls early="+rejectedEarly);
         },null,225);
     }
     @EventHandler(priority=EventPriority.MONITOR) public void auto(CrafterCraftEvent e) {
-        if (e.getBlock().getX()==101) guardedAuto=e.isCancelled();
+        if (e.getBlock().getX()==101) {
+            customCraftEvent=true;
+            guardedAuto=e.isCancelled();
+        }
         if (e.getBlock().getX()==107) normalAuto=!e.isCancelled();
     }
     @EventHandler(priority=EventPriority.MONITOR) public void smelt(FurnaceSmeltEvent e) {

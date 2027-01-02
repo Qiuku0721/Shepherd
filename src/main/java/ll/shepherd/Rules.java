@@ -71,9 +71,8 @@ record Rules(int giveMax, int refreshSlots, int retries, Map<NamespacedKey,Ore> 
             var random = ThreadLocalRandom.current();
             if (random.nextDouble() >= probability(level)) return null;
             int count = random.nextInt(min, max + 1) + random.nextInt(fortune * Math.clamp(level, 0, 3) + 1);
-            if (vanilla != null) return new ItemStack(vanilla, count);
-            var item = catalog.items().get(key);
-            return item != null && item.spec.enabled() ? item.createItemStack(count) : null;
+            if (vanilla == null && !catalog.items().containsKey(key)) return null;
+            return Catalog.SERVICE.create(key, count).orElse(null);
         }
 
         Map<String,Object> save() {

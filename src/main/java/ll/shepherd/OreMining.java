@@ -233,8 +233,7 @@ final class OreMining implements Listener {
                 }
             }
             if (reward.silk()) {
-                var ore = version.items().get(reward.mineral());
-                if (ore.spec.enabled()) at.getWorld().dropItem(at, ore.createItemStack(1));
+                Catalog.SERVICE.create(reward.mineral(), 1).ifPresent(stack -> at.getWorld().dropItem(at, stack));
                 return;
             }
             for (var drop : custom ? version.rules().ores().get(reward.mineral()).drops() : version.rules().bonuses().get(reward.type())) {

@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'll.shepherd'
-version = '0.1.0'
+version = '0.2.0'
 
 repositories {
     mavenCentral()
@@ -22,6 +22,8 @@ tasks.withType(JavaCompile).configureEach {
 def foundryVersion = '0.0.1.4-SNAPSHOT'
 def apiJar = providers.gradleProperty('foundryApiJar')
     .getOrElse(".p01/identity/foundry-api/build/libs/foundry-api-${foundryVersion}.jar")
+def itemApi = file(providers.gradleProperty('itemApiJar')
+    .getOrElse('../LL-ItemAPI/build/libs/LL-ItemAPI-0.1.0.jar'))
 
 dependencies {
     def localLibraries = file('.p01/final/21/libraries')
@@ -36,6 +38,11 @@ dependencies {
     }
     compileOnly 'com.google.code.gson:gson:2.13.2'
     compileOnly files(apiJar)
+    implementation files(itemApi)
+}
+
+jar {
+    from({ zipTree(itemApi) }) { include 'll/itemapi/**' }
 }
 
 processResources {

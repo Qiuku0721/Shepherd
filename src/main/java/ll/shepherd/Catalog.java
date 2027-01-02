@@ -9,6 +9,7 @@ import org.yaml.snakeyaml.Yaml;
 import org.yaml.snakeyaml.constructor.SafeConstructor;
 
 record Catalog(Map<NamespacedKey, Mineral> items, Map<NamespacedKey, AbstractBlock> blocks, Rules rules) {
+    static final ll.itemapi.ItemService SERVICE = ll.itemapi.Items.server();
     static final Catalog EMPTY = new Catalog(Map.of(), Map.of(), Rules.DEFAULT);
 
     record Spec(Material carrier, String name, List<String> lore, int stack,
@@ -55,7 +56,7 @@ record Catalog(Map<NamespacedKey, Mineral> items, Map<NamespacedKey, AbstractBlo
                 !Boolean.FALSE.equals(entry.get("enabled")), premium);
     }
 
-    static Catalog parse(String source, Catalog previous) {
+    static Catalog parse(String source, Catalog previous, MineralContent content) {
         var options = new LoaderOptions();
         options.setAllowDuplicateKeys(false);
         options.setMaxAliasesForCollections(0);
@@ -71,14 +72,14 @@ record Catalog(Map<NamespacedKey, Mineral> items, Map<NamespacedKey, AbstractBlo
         definitions.forEach((key, value) -> {
             require(key.toString().matches("[a-z0-9_-]+"), "items." + key + " invalid mineral ID");
             var id = new NamespacedKey("ll", (String) key);
-            var spec = read(id, value);
+            var spec = read(id, content.definition(id, value));
             var old = specs.put(id, spec);
             require(old == null || old.carrier() == spec.carrier(), "items." + key + ".carrier migration required");
         });
         Map<NamespacedKey, Mineral> items = new HashMap<>();
         Map<NamespacedKey, AbstractBlock> blocks = new HashMap<>();
         specs.forEach((id, spec) -> {
-            var item = new Mineral(id, spec);
+            var item = new Mineral(id, spec, content);
             if (spec.enabled()) item.createItemStack(1);
             items.put(id, item);
         });
