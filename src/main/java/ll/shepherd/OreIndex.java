@@ -103,11 +103,12 @@ public final class OreIndex implements Listener {
         // Plan separately: a preview must not update the live ledger or consume a decision.
         var additions=new OreLedger();
         var plan=new LinkedHashMap<Integer,Material>();
+        var planner=new Veins();
         snapshot.rules().ores().forEach((id,ore) -> {
             var g=ore.generation().get(name);
             if ((filter == null || filter.equals(id)) && ore.allows(name,retrofit)
                     && snapshot.items().get(id).spec.enabled() && !l.versions.containsKey(id))
-                planVeins(c,l,id,g,plan,additions,retrofit);
+                planVeins(c,l,id,g,plan,additions,retrofit,planner);
         });
         int count=additions.versions.size();
         if (!apply || count==0) return new Result(count,plan.size());
@@ -144,7 +145,7 @@ public final class OreIndex implements Listener {
     }
 
     private void planVeins(Chunk c,OreLedger l,NamespacedKey mineral,Rules.Generation g,
-                           Map<Integer,Material> plan,OreLedger additions,boolean retrofit) {
+                           Map<Integer,Material> plan,OreLedger additions,boolean retrofit,Veins planner) {
         var world=c.getWorld();
         if (g.y().min()<world.getMinHeight() || g.y().max()>=world.getMaxHeight()) {
             failures.increment();
@@ -153,13 +154,13 @@ public final class OreIndex implements Listener {
         }
         var seed=world.getSeed() ^ world.getUID().getMostSignificantBits() ^ world.getUID().getLeastSignificantBits();
         seed ^= (long)c.getX()*341873128712L ^ (long)c.getZ()*132897987541L;
-        var rng=new Random(seed ^ (long)mineral.toString().hashCode()*31L ^ g.offset());
+        var rng=planner.start(seed ^ (long)mineral.toString().hashCode()*31L ^ g.offset());
         additions.versions.put(mineral,g.version());
         if (rng.nextDouble()<g.chance()) {
             int veins=rng.nextInt(g.veins().min(),g.veins().max()+1);
             for (int i=0;i<veins;i++) {
                 int size=rng.nextInt(g.size().min(),g.size().max()+1);
-                Veins.grow(rng,g.y().min(),g.y().max(),g.peakY(),size,p -> {
+                planner.grow(g.y().min(),g.y().max(),g.peakY(),size,p -> {
                     if (plan.containsKey(p) || l.entries.containsKey(p)) return false;
                     var b=block(c,p);
                     var type=b.getType();
